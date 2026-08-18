@@ -627,7 +627,7 @@ G0 A${formatarGcode(a)}
         <Text style={s.cardTitle}>{t('divisor.resultsTitle')}</Text>
 
         {resultados.map((item, index) => {
-          const destaque = ['ratio', 'divisions', 'angle', 'totalTurns', 'wholeTurns', 'disk'].includes(item.id);
+          const destaque = ['ratio', 'divisions', 'angle', 'totalTurns', 'wholeTurns', 'disk', 'requiredRatio', 'gearTrain'].includes(item.id);
 
           return (
             <View
@@ -651,7 +651,7 @@ G0 A${formatarGcode(a)}
                 }
               ]}
             >
-              <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>
+              <Text style={[s.txtWhite, { flexShrink: 1, flexWrap: 'wrap' }]}>
                 {item.n}
               </Text>
 
@@ -659,7 +659,8 @@ G0 A${formatarGcode(a)}
                 style={[
                   s.txtYellow,
                   {
-                    flex: 1,
+                    flexShrink: 0,
+                    minWidth: 140,
                     textAlign: 'right',
                     flexWrap: 'wrap'
                   }
