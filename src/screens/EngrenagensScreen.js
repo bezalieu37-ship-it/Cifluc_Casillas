@@ -91,7 +91,12 @@ const LABEL_KEYS = {
 
 const CONTROLES = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
 
-const DISCOS = [15, 16, 17, 18, 19, 20, 21, 23, 27, 29, 31, 33, 37, 39, 41, 43, 47, 49];
+const DISCOS = [
+  15, 16, 17, 18, 19, 20, 21, 23, 25, 27, 29, 31, 33, 35,
+  37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63,
+  65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91,
+  93, 95, 97, 99
+];
 
 const FORMULAS = {
   Reta: [
@@ -216,16 +221,39 @@ export default function EngrenagensScreen({ navigation }) {
   }
 
   function discosPossiveis(fracao) {
-    return DISCOS.map((disco) => {
+    // 1) Primeiro: buscar discos com resultado exato (tolerância 0.0001)
+    const exatos = DISCOS.map((disco) => {
       const furos = fracao * disco;
       const arredondado = Math.round(furos);
 
       if (Math.abs(furos - arredondado) < 0.0001 && arredondado >= 0) {
-        return { disco, furos: arredondado };
+        return { disco, furos: arredondado, exato: true, erro: 0 };
       }
 
       return null;
     }).filter(Boolean);
+
+    if (exatos.length > 0) return exatos;
+
+    // 2) Fallback: encontrar a melhor aproximação (menor erro angular)
+    let melhorAprox = null;
+    let menorErro = Infinity;
+
+    DISCOS.forEach((disco) => {
+      const furos = fracao * disco;
+      const arredondado = Math.round(furos);
+      if (arredondado <= 0) return;
+
+      const erro = Math.abs(furos - arredondado);
+      const erroAngular = (erro / disco) * 360; // erro em graus
+
+      if (erroAngular < menorErro) {
+        menorErro = erroAngular;
+        melhorAprox = { disco, furos: arredondado, exato: false, erro: erroAngular };
+      }
+    });
+
+    return melhorAprox ? [melhorAprox] : [];
   }
 
   function gerarGcode(z, anguloDivisao, passoCremalheira) {
@@ -564,6 +592,12 @@ export default function EngrenagensScreen({ navigation }) {
     const discos = discosPossiveis(fracao);
     const disco = discos[0];
 
+    const discoTexto = disco
+      ? disco.exato
+        ? t('engrenagens.plateWithHoles', { plate: disco.disco, holes: disco.furos })
+        : `${t('engrenagens.plateWithHoles', { plate: disco.disco, holes: disco.furos })} (≈ ${fmt(disco.erro)}° ${t('engrenagens.approximation')})`
+      : t('engrenagens.noExactPlate');
+
     const divisorItems = [
       { n: 'Divisões pelo número de dentes', v: z.toFixed(0) },
       { n: 'Ângulo por dente', v: `${fmt(anguloDiv)}°` },
@@ -571,7 +605,7 @@ export default function EngrenagensScreen({ navigation }) {
       { n: 'Voltas por dente', v: fmt(voltas) },
       { n: 'Voltas inteiras', v: `${inteiras}` },
       { n: 'Fração restante', v: `${frac.n}/${frac.d}` },
-      { n: 'Disco recomendado', v: disco ? t('engrenagens.plateWithHoles', { plate: disco.disco, holes: disco.furos }) : t('engrenagens.noExactPlate') }
+      { n: 'Disco recomendado', v: discoTexto }
     ];
     setDivisor(divisorItems.map((item) => ({ ...item, id: item.n, n: translateLabel(item.n) })));
 
@@ -676,7 +710,11 @@ export default function EngrenagensScreen({ navigation }) {
       `${t('engrenagens.divider').toUpperCase()}:\n` +
       `${t('engrenagens.anglePerTooth')}: ${fmt(anguloDiv)}°\n` +
       `${t('engrenagens.movement')}: ${t('engrenagens.turnCount', { turns: inteiras })}` +
-      (disco ? ` + ${t('engrenagens.holesOnPlate', { holes: disco.furos, plate: disco.disco })}.` : ` + ${t('engrenagens.fractionNoPlate')}.`);
+      (disco
+        ? disco.exato
+          ? ` + ${t('engrenagens.holesOnPlate', { holes: disco.furos, plate: disco.disco })}.`
+          : ` + ${t('engrenagens.holesOnPlate', { holes: disco.furos, plate: disco.disco })} (≈ ${fmt(disco.erro)}°).`
+        : ` + ${t('engrenagens.fractionNoPlate')}.`);
 
     setResultados(lista.map((item) => ({
       ...item,
