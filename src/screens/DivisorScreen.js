@@ -311,8 +311,8 @@ G0 A${formatarGcode(a)}
 
       const tremTexto = trem
         ? trem.exato
-          ? `${t('divisor.gearMotor')}: ${trem.motor} ${t('divisor.gearTeeth')} → ${t('divisor.gearDriven')}: ${trem.movida} ${t('divisor.gearTeeth')} (${trem.motor}/${trem.movida} = ${formatar(trem.relacao)})`
-          : `${t('divisor.gearMotor')}: ${trem.motor} ${t('divisor.gearTeeth')} → ${t('divisor.gearDriven')}: ${trem.movida} ${t('divisor.gearTeeth')} (${formatar(trem.relacao)} ≈ ${formatar(relacaoNecessaria)}) (≈ ${formatar(trem.erro * 360 / relacaoNecessaria)}° ${t('divisor.approximation')})`
+          ? `${trem.motor}/${trem.movida} (${formatar(trem.relacao)}:1)`
+          : `${trem.motor}/${trem.movida} (${formatar(trem.relacao)}:1 ≈ ${formatar(relacaoNecessaria)}:1)`
         : t('divisor.noExactGear');
 
       const lista = [
@@ -659,7 +659,7 @@ G0 A${formatarGcode(a)}
                 style={[
                   s.txtYellow,
                   {
-                    width: 135,
+                    flex: 1,
                     textAlign: 'right',
                     flexWrap: 'wrap'
                   }
