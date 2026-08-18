@@ -634,13 +634,9 @@ G0 A${formatarGcode(a)}
               key={index}
               style={[
                 {
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-start',
-                  paddingVertical: 8,
+                  paddingVertical: 6,
                   borderBottomWidth: 1,
-                  borderColor: '#111',
-                  gap: 10
+                  borderColor: '#111'
                 },
                 destaque && {
                   backgroundColor: '#1C1A0A',
@@ -651,21 +647,10 @@ G0 A${formatarGcode(a)}
                 }
               ]}
             >
-              <Text style={[s.txtWhite, { flexShrink: 1, flexWrap: 'wrap' }]}>
+              <Text style={[s.txtGray, { fontSize: 10 }]}>
                 {item.n}
               </Text>
-
-              <Text
-                style={[
-                  s.txtYellow,
-                  {
-                    flexShrink: 0,
-                    minWidth: 140,
-                    textAlign: 'right',
-                    flexWrap: 'wrap'
-                  }
-                ]}
-              >
+              <Text style={[s.txtYellow, { marginTop: 1 }]}>
                 {item.v}
               </Text>
             </View>
