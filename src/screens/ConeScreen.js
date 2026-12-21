@@ -1,51 +1,31 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  TouchableOpacity
-} from 'react-native';
+import { Text, View, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 
-import CasillasLayout, {
-  casillasStyles as styles,
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 
-const SUBABAS = [
-  'Cone Externo',
-  'Cone Interno',
-  'Cálculo Inverso',
-  'Cone Morse'
-];
+const SUBABAS = ['Cone Externo', 'Cone Interno', 'Cálculo Inverso', 'Cone Morse'];
 
 const SUBABA_KEYS = {
   'Cone Externo': 'cone.tabExternal',
   'Cone Interno': 'cone.tabInternal',
   'Cálculo Inverso': 'cone.tabInverse',
-  'Cone Morse': 'cone.tabMorse'
+  'Cone Morse': 'cone.tabMorse',
 };
 
-const CONTROLES = [
-  'FANUC',
-  'SIEMENS',
-  'MITSUBISHI',
-  'HAAS',
-  'MACH3'
-];
+const CONTROLES = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
 
 const CONE_MORSE = {
   MT0: { maior: 9.045, menor: 6.401, comprimento: 56.5 },
   MT1: { maior: 12.065, menor: 9.373, comprimento: 65.0 },
-  MT2: { maior: 17.780, menor: 14.529, comprimento: 80.0 },
+  MT2: { maior: 17.78, menor: 14.529, comprimento: 80.0 },
   MT3: { maior: 23.825, menor: 19.761, comprimento: 99.0 },
   MT4: { maior: 31.267, menor: 25.933, comprimento: 123.0 },
   MT5: { maior: 44.399, menor: 37.584, comprimento: 156.0 },
-  MT6: { maior: 63.348, menor: 53.752, comprimento: 218.0 }
+  MT6: { maior: 63.348, menor: 53.752, comprimento: 218.0 },
 };
 
 export default function ConeScreen({ navigation }) {
@@ -61,7 +41,7 @@ export default function ConeScreen({ navigation }) {
   const [diametroMenor, setDiametroMenor] = useState('30.00');
   const [comprimento, setComprimento] = useState('100.00');
 
-  const [conicidadeEntrada, setConicidadeEntrada] = useState('5.00');
+  const [_conicidadeEntrada, setConicidadeEntrada] = useState('5.00');
   const [anguloEntrada, setAnguloEntrada] = useState('11.42');
 
   const [resultados, setResultados] = useState([]);
@@ -95,25 +75,17 @@ export default function ConeScreen({ navigation }) {
     setConicidadeEntrada(formatar(dados.comprimento / Math.abs(dados.maior - dados.menor)));
   }
 
-  function gerarGcode({
-    dMaior,
-    dMenor,
-    l,
-    meioAngulo,
-    conicidade,
-    deslocamentoContraponto
-  }) {
+  function gerarGcode({ dMaior, dMenor, l, meioAngulo, conicidade, deslocamentoContraponto }) {
     const rpm = 1200;
     const avanco = '0.200';
     const xInicial = dMaior + 2;
-    const zInicial = 2.000;
+    const zInicial = 2.0;
     const zFinal = -Math.abs(l);
 
     let codigo = '';
 
     if (controle === 'FANUC') {
-      codigo =
-`%
+      codigo = `%
 O0005 (FANUC - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()})
 ( ${t('cone.taperRatio').toUpperCase()} 1:${formatar(conicidade)} )
 ( ${t('cone.halfAngle').toUpperCase()}: ${formatar(meioAngulo)} ${t('cone.gcodeDegrees')} )
@@ -129,8 +101,7 @@ M30
     }
 
     if (controle === 'SIEMENS') {
-      codigo =
-`; SIEMENS - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()}
+      codigo = `; SIEMENS - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()}
 ; ${t('cone.taperRatio').toUpperCase()} 1:${formatar(conicidade)}
 ; ${t('cone.halfAngle').toUpperCase()}: ${formatar(meioAngulo)} ${t('cone.gcodeDegrees')}
 ; ${t('cone.tailstockOffset').toUpperCase()}: ${formatar(deslocamentoContraponto)} MM
@@ -144,8 +115,7 @@ M30`;
     }
 
     if (controle === 'MITSUBISHI') {
-      codigo =
-`%
+      codigo = `%
 O0005 (MITSUBISHI - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()})
 ( ${t('cone.taperRatio').toUpperCase()} 1:${formatar(conicidade)} )
 ( ${t('cone.halfAngle').toUpperCase()}: ${formatar(meioAngulo)} ${t('cone.gcodeDegrees')} )
@@ -161,8 +131,7 @@ M30
     }
 
     if (controle === 'HAAS') {
-      codigo =
-`%
+      codigo = `%
 O0005 (HAAS - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()})
 ( ${t('cone.taperRatio').toUpperCase()} 1:${formatar(conicidade)} )
 ( ${t('cone.halfAngle').toUpperCase()}: ${formatar(meioAngulo)} ${t('cone.gcodeDegrees')} )
@@ -178,8 +147,7 @@ M30
     }
 
     if (controle === 'MACH3') {
-      codigo =
-`(MACH3 - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()})
+      codigo = `(MACH3 - ${t('cone.gcodeName')} ${t(SUBABA_KEYS[subAba]).toUpperCase()})
 ( ${t('cone.taperRatio').toUpperCase()} 1:${formatar(conicidade)} )
 ( ${t('cone.halfAngle').toUpperCase()}: ${formatar(meioAngulo)} ${t('cone.gcodeDegrees')} )
 ( ${t('cone.tailstockOffset').toUpperCase()}: ${formatar(deslocamentoContraponto)} MM )
@@ -209,40 +177,36 @@ M30`;
       return;
     }
 
-   if (subAba === 'Cálculo Inverso' && anguloInformado > 0) {
-  const meioAnguloInformado = anguloInformado / 2;
+    if (subAba === 'Cálculo Inverso' && anguloInformado > 0) {
+      const meioAnguloInformado = anguloInformado / 2;
 
-  const diferenca =
-    2 * l * Math.tan(meioAnguloInformado * Math.PI / 180);
+      const diferenca = 2 * l * Math.tan((meioAnguloInformado * Math.PI) / 180);
 
-  dMenor = dMaior - diferenca;
+      dMenor = dMaior - diferenca;
 
-  const novoDiametroMenor = formatar(dMenor);
+      const novoDiametroMenor = formatar(dMenor);
 
-  if (diametroMenor !== novoDiametroMenor) {
-    setDiametroMenor(novoDiametroMenor);
-  }
-}
+      if (diametroMenor !== novoDiametroMenor) {
+        setDiametroMenor(novoDiametroMenor);
+      }
+    }
 
     const diferencaDiametros = dMaior - dMenor;
 
-    const conicidade = diferencaDiametros !== 0
-      ? l / Math.abs(diferencaDiametros)
-      : 0;
+    const conicidade = diferencaDiametros !== 0 ? l / Math.abs(diferencaDiametros) : 0;
 
     const interpretacaoConicidade = t('cone.taperInterpretation', { value: formatar(conicidade) });
 
-    const meioAngulo =
-      Math.atan(Math.abs(diferencaDiametros) / (2 * l)) * 180 / Math.PI;
+    const meioAngulo = (Math.atan(Math.abs(diferencaDiametros) / (2 * l)) * 180) / Math.PI;
 
     const anguloTotal = meioAngulo * 2;
     const deslocamentoContraponto = diferencaDiametros / 2;
     const deslocamentoPor100 = l > 0 ? (diferencaDiametros / l) * 100 : 0;
     const diametroMedio = (dMaior + dMenor) / 2;
     const comprimentoReal = Math.sqrt(Math.pow(l, 2) + Math.pow(diferencaDiametros / 2, 2));
-    const areaLateral = Math.PI * diametroMedio * comprimentoReal / 100;
-    const sobremetal = Math.abs(diferencaDiametros) > 0 ? 0.20 : 0;
-    const passadaRecomendada = Math.abs(diferencaDiametros) <= 5 ? 0.25 : 0.50;
+    const areaLateral = (Math.PI * diametroMedio * comprimentoReal) / 100;
+    const sobremetal = Math.abs(diferencaDiametros) > 0 ? 0.2 : 0;
+    const passadaRecomendada = Math.abs(diferencaDiametros) <= 5 ? 0.25 : 0.5;
 
     const lista = [
       { id: 'type', n: t('cone.taperType'), v: t(SUBABA_KEYS[subAba]) },
@@ -250,7 +214,11 @@ M30`;
       { id: 'major', n: t('cone.majorDiameterInput'), v: `${formatar(dMaior)} mm` },
       { id: 'minor', n: t('cone.minorDiameterInput'), v: `${formatar(dMenor)} mm` },
       { id: 'length', n: t('cone.lengthInput'), v: `${formatar(l)} mm` },
-      { id: 'difference', n: t('cone.diameterDifference'), v: `${formatar(diferencaDiametros)} mm` },
+      {
+        id: 'difference',
+        n: t('cone.diameterDifference'),
+        v: `${formatar(diferencaDiametros)} mm`,
+      },
       { id: 'ratio', n: t('cone.appliedTaper'), v: `1 : ${formatar(conicidade)}` },
       { id: 'interpretation', n: t('cone.interpretation'), v: interpretacaoConicidade },
       { id: 'halfAngle', n: t('cone.halfAngle'), v: `${formatar(meioAngulo)}°` },
@@ -261,7 +229,7 @@ M30`;
       { id: 'realLength', n: t('cone.realLength'), v: `${formatar(comprimentoReal)} mm` },
       { id: 'lateralArea', n: t('cone.lateralArea'), v: `${formatar(areaLateral)} cm²` },
       { id: 'pass', n: t('cone.recommendedPass'), v: `${formatar(passadaRecomendada)} mm` },
-      { id: 'allowance', n: t('cone.suggestedAllowance'), v: `${formatar(sobremetal)} mm` }
+      { id: 'allowance', n: t('cone.suggestedAllowance'), v: `${formatar(sobremetal)} mm` },
     ];
 
     const codigo = gerarGcode({
@@ -270,7 +238,7 @@ M30`;
       l,
       meioAngulo,
       conicidade,
-      deslocamentoContraponto
+      deslocamentoContraponto,
     });
 
     const terminal =
@@ -299,15 +267,7 @@ M30`;
 
   useEffect(() => {
     calcularCone();
-  }, [
-    subAba,
-    controle,
-    diametroMaior,
-    diametroMenor,
-    comprimento,
-    anguloEntrada,
-    t
-  ]);
+  }, [subAba, controle, diametroMaior, diametroMenor, comprimento, anguloEntrada, t]);
 
   const relatorio =
     `${t('cone.reportTitle')}\n\n` +
@@ -331,17 +291,9 @@ M30`;
             <TouchableOpacity
               key={item}
               onPress={() => setSubAba(item)}
-              style={[
-                s.btnTipo,
-                subAba === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, subAba === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  subAba === item && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, subAba === item && s.btnTipoTextAtivo]}>
                 {t(SUBABA_KEYS[item])}
               </Text>
             </TouchableOpacity>
@@ -357,15 +309,12 @@ M30`;
             <TouchableOpacity
               key={item}
               onPress={() => trocarMorse(item)}
-              style={[
-                s.btnTipo,
-                morseAtivo === item && subAba === 'Cone Morse' && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, morseAtivo === item && subAba === 'Cone Morse' && s.btnTipoAtivo]}
             >
               <Text
                 style={[
                   s.btnTipoText,
-                  morseAtivo === item && subAba === 'Cone Morse' && s.btnTipoTextAtivo
+                  morseAtivo === item && subAba === 'Cone Morse' && s.btnTipoTextAtivo,
                 ]}
               >
                 {item}
@@ -391,15 +340,17 @@ M30`;
 
           <View style={s.boxInputHalf}>
             <Text style={s.labelInput}>
-  {subAba === 'Cálculo Inverso' ? t('cone.calculatedMinorDiameter') : t('cone.minorDiameterInput')}
-</Text>
+              {subAba === 'Cálculo Inverso'
+                ? t('cone.calculatedMinorDiameter')
+                : t('cone.minorDiameterInput')}
+            </Text>
             <TextInput
-  style={s.input}
-  value={diametroMenor}
-  onChangeText={setDiametroMenor}
-  keyboardType="numeric"
-  editable={subAba !== 'Cálculo Inverso'}
-/>
+              style={s.input}
+              value={diametroMenor}
+              onChangeText={setDiametroMenor}
+              keyboardType="numeric"
+              editable={subAba !== 'Cálculo Inverso'}
+            />
           </View>
         </View>
 
@@ -413,8 +364,6 @@ M30`;
               keyboardType="numeric"
             />
           </View>
-
-          
         </View>
 
         {subAba === 'Cálculo Inverso' && (
@@ -443,40 +392,45 @@ M30`;
         <Text style={s.cardTitle}>{t('cone.resultsTitle')}</Text>
 
         {resultados.map((item, index) => {
-  const destaque = ['major', 'minor', 'length', 'halfAngle', 'totalAngle', 'offset'].includes(item.id);
+          const destaque = [
+            'major',
+            'minor',
+            'length',
+            'halfAngle',
+            'totalAngle',
+            'offset',
+          ].includes(item.id);
 
-  return (
-    <View
-      key={index}
-      style={[
-        {
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          paddingVertical: 8,
-          borderBottomWidth: 1,
-          borderColor: '#111',
-          gap: 10
-        },
-        destaque && {
-          backgroundColor: '#1C1A0A',
-          borderLeftWidth: 4,
-          borderLeftColor: '#FFD400',
-          paddingHorizontal: 6,
-          borderRadius: 4
-        }
-      ]}
-    >
-      <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>
-        {item.n}
-      </Text>
+          return (
+            <View
+              key={index}
+              style={[
+                {
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-start',
+                  paddingVertical: 8,
+                  borderBottomWidth: 1,
+                  borderColor: '#111',
+                  gap: 10,
+                },
+                destaque && {
+                  backgroundColor: '#1C1A0A',
+                  borderLeftWidth: 4,
+                  borderLeftColor: '#FFD400',
+                  paddingHorizontal: 6,
+                  borderRadius: 4,
+                },
+              ]}
+            >
+              <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>{item.n}</Text>
 
-      <Text style={[s.txtYellow, { width: 135, textAlign: 'right', flexWrap: 'wrap' }]}>
-        {item.v}
-      </Text>
-    </View>
-  );
-})}
+              <Text style={[s.txtYellow, { width: 135, textAlign: 'right', flexWrap: 'wrap' }]}>
+                {item.v}
+              </Text>
+            </View>
+          );
+        })}
       </View>
 
       <View style={s.card}>
@@ -551,7 +505,7 @@ M30`;
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
-            alignItems: 'center'
+            alignItems: 'center',
           }}
         >
           <Text style={s.cardTitle}>{t('cone.gcodeTitle')}</Text>
@@ -564,14 +518,14 @@ M30`;
               borderColor: gcodeAtivo ? '#FFD400' : '#333',
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
             <Text
               style={{
                 color: gcodeAtivo ? '#000' : '#777',
                 fontSize: 10,
-                fontWeight: 'bold'
+                fontWeight: 'bold',
               }}
             >
               {gcodeAtivo ? 'ON' : 'OFF'}
@@ -579,29 +533,16 @@ M30`;
           </TouchableOpacity>
         </View>
 
-        <Text style={s.txtGray}>
-          {t('cone.machineDescription')}
-        </Text>
+        <Text style={s.txtGray}>{t('cone.machineDescription')}</Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {CONTROLES.map((item) => (
             <TouchableOpacity
               key={item}
               onPress={() => setControle(item)}
-              style={[
-                s.btnTipo,
-                controle === item && s.btnTipoAtivo,
-                { marginTop: 8 }
-              ]}
+              style={[s.btnTipo, controle === item && s.btnTipoAtivo, { marginTop: 8 }]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  controle === item && s.btnTipoTextAtivo
-                ]}
-              >
-                {item}
-              </Text>
+              <Text style={[s.btnTipoText, controle === item && s.btnTipoTextAtivo]}>{item}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>

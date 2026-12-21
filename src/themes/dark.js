@@ -33,7 +33,7 @@ const dark = {
   overlay: 'rgba(0,0,0,0.50)',
   headerOverlay: 'rgba(0,0,0,0.75)',
   bottomBarBg: '#000000',
-  btnDangerBorder: '#442222'
+  btnDangerBorder: '#442222',
 };
 
 export default dark;

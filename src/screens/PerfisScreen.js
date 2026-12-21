@@ -1,29 +1,17 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  TouchableOpacity
-} from 'react-native';
+import { Text, View, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
-import CasillasLayout, {
-  casillasStyles as styles,
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 
-const SUBABAS = [
-  'Quadrado',
-  'Sextavado',
-  'Outros',
-  'Cálculo inverso'
-];
+const SUBABAS = ['Quadrado', 'Sextavado', 'Outros', 'Cálculo inverso'];
 const PROFILE_KEYS = {
-  Quadrado: 'perfis.profileSquare', Sextavado: 'perfis.profileHexagon',
-  Outros: 'perfis.profileOther', 'Cálculo inverso': 'perfis.profileInverse'
+  Quadrado: 'perfis.profileSquare',
+  Sextavado: 'perfis.profileHexagon',
+  Outros: 'perfis.profileOther',
+  'Cálculo inverso': 'perfis.profileInverse',
 };
 const CONTROLES_CNC = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
 export default function PerfisScreen({ navigation }) {
@@ -34,11 +22,11 @@ export default function PerfisScreen({ navigation }) {
   const [subAba, setSubAba] = useState('Sextavado');
 
   const [diametroBruto, setDiametroBruto] = useState('50.00');
-const [entreFaces, setEntreFaces] = useState('43.30');
-const [raioVertice, setRaioVertice] = useState('25.00');
+  const [entreFaces, setEntreFaces] = useState('43.30');
+  const [raioVertice, setRaioVertice] = useState('25.00');
   const [numLados, setNumLados] = useState('6');
   const [comprimento, setComprimento] = useState('30.00');
-const [profundidadePasse, setProfundidadePasse] = useState('1.00');
+  const [profundidadePasse, setProfundidadePasse] = useState('1.00');
 
   const [campoEditado, setCampoEditado] = useState('diametroBruto');
 
@@ -46,26 +34,26 @@ const [profundidadePasse, setProfundidadePasse] = useState('1.00');
   const [coordenadas, setCoordenadas] = useState([]);
   const [gcode, setGcode] = useState('');
   const [gcodeAtivo, setGcodeAtivo] = useState(true);
-const [controleCnc, setControleCnc] = useState('FANUC');
+  const [controleCnc, setControleCnc] = useState('FANUC');
   function num(valor) {
     return parseFloat(String(valor).replace(',', '.')) || 0;
   }
 
   function formatar(valor) {
-  if (!isFinite(valor)) {
-    return '0.00';
+    if (!isFinite(valor)) {
+      return '0.00';
+    }
+
+    return valor.toFixed(2);
   }
 
-  return valor.toFixed(2);
-}
+  function formatCoord(valor) {
+    if (!isFinite(valor)) {
+      return '0.000';
+    }
 
-function formatCoord(valor) {
-  if (!isFinite(valor)) {
-    return '0.000';
+    return valor.toFixed(3);
   }
-
-  return valor.toFixed(3);
-}
 
   function obterLados() {
     if (subAba === 'Quadrado') {
@@ -184,17 +172,17 @@ function formatCoord(valor) {
 
     for (let i = 0; i < lados; i++) {
       const ang = i * anguloEntreDivisoes;
-      const rad = ang * Math.PI / 180;
+      const rad = (ang * Math.PI) / 180;
 
       const x = raioVerticeCalc * Math.cos(rad);
       const y = raioVerticeCalc * Math.sin(rad);
 
       pontos.push({
-  id: i + 1,
-  ang: ang.toFixed(2),
-  x: formatCoord(x),
-  y: formatCoord(y)
-});
+        id: i + 1,
+        ang: ang.toFixed(2),
+        x: formatCoord(x),
+        y: formatCoord(y),
+      });
     }
 
     const lista = [
@@ -206,14 +194,13 @@ function formatCoord(valor) {
       { n: t('perfis.radialDepth'), v: `${formatar(profundidadeRadial)} mm` },
       { n: t('perfis.angleBetweenDivisions'), v: `${anguloEntreDivisoes.toFixed(2)}°` },
       { n: t('perfis.pieceLength'), v: `${formatar(comp)} mm` },
-      { n: t('perfis.suggestedPasses'), v: `${passes}` }
+      { n: t('perfis.suggestedPasses'), v: `${passes}` },
     ];
 
     let codigo = '';
 
-if (controleCnc === 'FANUC') {
-  codigo =
-`%
+    if (controleCnc === 'FANUC') {
+      codigo = `%
 O0300 (FANUC - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()})
 G21 G40 G90 G94
 G17
@@ -222,24 +209,23 @@ M03 S1200
 
 `;
 
-  pontos.forEach((ponto) => {
-    codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
+      pontos.forEach((ponto) => {
+        codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
 G00 X${ponto.x} Y${ponto.y}
 G01 Z-${Math.abs(profundidadeRadial).toFixed(2)} F120
 G00 Z5.000
 
 `;
-  });
+      });
 
-  codigo += `M05
+      codigo += `M05
 G00 Z50.000
 M30
 %`;
-}
+    }
 
-if (controleCnc === 'SIEMENS') {
-  codigo =
-`; SIEMENS - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()}
+    if (controleCnc === 'SIEMENS') {
+      codigo = `; SIEMENS - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()}
 G21 G90 G94
 G17
 S1200 M3
@@ -247,23 +233,22 @@ G0 Z5.000
 
 `;
 
-  pontos.forEach((ponto) => {
-    codigo += `; ${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang}
+      pontos.forEach((ponto) => {
+        codigo += `; ${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang}
 G0 X${ponto.x} Y${ponto.y}
 G1 Z-${Math.abs(profundidadeRadial).toFixed(2)} F120
 G0 Z5.000
 
 `;
-  });
+      });
 
-  codigo += `M5
+      codigo += `M5
 G0 Z50.000
 M30`;
-}
+    }
 
-if (controleCnc === 'MITSUBISHI') {
-  codigo =
-`%
+    if (controleCnc === 'MITSUBISHI') {
+      codigo = `%
 O0300 (MITSUBISHI - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()})
 G21 G40 G90 G94
 G17
@@ -272,24 +257,23 @@ M03 S1200
 
 `;
 
-  pontos.forEach((ponto) => {
-    codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
+      pontos.forEach((ponto) => {
+        codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
 G00 X${ponto.x} Y${ponto.y}
 G01 Z-${Math.abs(profundidadeRadial).toFixed(2)} F120
 G00 Z5.000
 
 `;
-  });
+      });
 
-  codigo += `M05
+      codigo += `M05
 G00 Z50.000
 M30
 %`;
-}
+    }
 
-if (controleCnc === 'HAAS') {
-  codigo =
-`%
+    if (controleCnc === 'HAAS') {
+      codigo = `%
 O0300 (HAAS - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()})
 G21 G40 G90 G94
 G17
@@ -298,24 +282,23 @@ S1200 M03
 
 `;
 
-  pontos.forEach((ponto) => {
-    codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
+      pontos.forEach((ponto) => {
+        codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
 G00 X${ponto.x} Y${ponto.y}
 G01 Z-${Math.abs(profundidadeRadial).toFixed(2)} F120
 G00 Z5.000
 
 `;
-  });
+      });
 
-  codigo += `M05
+      codigo += `M05
 G00 Z50.000
 M30
 %`;
-}
+    }
 
-if (controleCnc === 'MACH3') {
-  codigo =
-`(MACH3 - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()})
+    if (controleCnc === 'MACH3') {
+      codigo = `(MACH3 - ${t('perfis.gcodeProfile')} ${t(PROFILE_KEYS[subAba]).toUpperCase()})
 G21 G90 G94
 G17
 G00 Z5.000
@@ -323,19 +306,19 @@ S1200 M03
 
 `;
 
-  pontos.forEach((ponto) => {
-    codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
+      pontos.forEach((ponto) => {
+        codigo += `(${t('perfis.gcodePoint')} ${ponto.id} - ${t('perfis.gcodeAngle')} ${ponto.ang})
 G00 X${ponto.x} Y${ponto.y}
 G01 Z-${Math.abs(profundidadeRadial).toFixed(2)} F120
 G00 Z5.000
 
 `;
-  });
+      });
 
-  codigo += `M05
+      codigo += `M05
 G00 Z50.000
 M30`;
-}
+    }
 
     setResultados(lista);
     setCoordenadas(pontos);
@@ -343,42 +326,38 @@ M30`;
   }
 
   useEffect(() => {
-  calcularPerfis();
-}, [
-  subAba,
-  diametroBruto,
-  entreFaces,
-  raioVertice,
-  numLados,
-  comprimento,
-  profundidadePasse,
-  campoEditado,
-  controleCnc,
-  t
-]);
+    calcularPerfis();
+  }, [
+    subAba,
+    diametroBruto,
+    entreFaces,
+    raioVertice,
+    numLados,
+    comprimento,
+    profundidadePasse,
+    campoEditado,
+    controleCnc,
+    t,
+  ]);
 
   const terminalManual =
-  `=== ${t('perfis.terminalTitle')}\n` +
-  `${t('perfis.activeProfile')}: ${t(PROFILE_KEYS[subAba])}\n` +
-  `${t('perfis.numSides')}: ${coordenadas.length}\n` +
-  `${t('perfis.diameterBruto')}: ${diametroBruto} mm\n` +
-  `${t('perfis.betweenFaces')}: ${entreFaces} mm\n` +
-  `${t('perfis.vertexRadius')}: ${raioVertice} mm\n` +
-  `${t('perfis.angleBetweenDivisions')}: ${
-    coordenadas.length > 0
-      ? (360 / coordenadas.length).toFixed(2)
-      : '0.00'
-  }°\n` +
-  `${t('perfis.passDepth')}: ${profundidadePasse} mm\n` +
-  `${t('perfis.terminalFooter')}`;
+    `=== ${t('perfis.terminalTitle')}\n` +
+    `${t('perfis.activeProfile')}: ${t(PROFILE_KEYS[subAba])}\n` +
+    `${t('perfis.numSides')}: ${coordenadas.length}\n` +
+    `${t('perfis.diameterBruto')}: ${diametroBruto} mm\n` +
+    `${t('perfis.betweenFaces')}: ${entreFaces} mm\n` +
+    `${t('perfis.vertexRadius')}: ${raioVertice} mm\n` +
+    `${t('perfis.angleBetweenDivisions')}: ${
+      coordenadas.length > 0 ? (360 / coordenadas.length).toFixed(2) : '0.00'
+    }°\n` +
+    `${t('perfis.passDepth')}: ${profundidadePasse} mm\n` +
+    `${t('perfis.terminalFooter')}`;
 
   const relatorio =
     `${t('perfis.reportTitle')}\n\n` +
     resultados.map((item) => `${item.n}: ${item.v}`).join('\n') +
     `\n\n${t('perfis.manualCoordinates')}\n` +
-    coordenadas
-      .map((p) => `P${p.id} | ${p.ang}° | X${p.x} | Y${p.y}`)
-      .join('\n') +
+    coordenadas.map((p) => `P${p.id} | ${p.ang}° | X${p.x} | Y${p.y}`).join('\n') +
     `\n\n${gcode}`;
 
   return (
@@ -391,27 +370,17 @@ M30`;
       shareText={relatorio}
     >
       <View style={s.card}>
-        <Text style={s.cardTitle}>
-          {t('perfis.calcTabs')}
-        </Text>
+        <Text style={s.cardTitle}>{t('perfis.calcTabs')}</Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {SUBABAS.map((item) => (
             <TouchableOpacity
               key={item}
               onPress={() => trocarSubAba(item)}
-              style={[
-                s.btnTipo,
-                subAba === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, subAba === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  subAba === item && s.btnTipoTextAtivo
-                ]}
-              >
-              {t(PROFILE_KEYS[item])}
+              <Text style={[s.btnTipoText, subAba === item && s.btnTipoTextAtivo]}>
+                {t(PROFILE_KEYS[item])}
               </Text>
             </TouchableOpacity>
           ))}
@@ -419,15 +388,11 @@ M30`;
       </View>
 
       <View style={s.card}>
-        <Text style={s.cardTitle}>
-          {t('perfis.inputData')}
-        </Text>
+        <Text style={s.cardTitle}>{t('perfis.inputData')}</Text>
 
         <View style={s.gridInputs}>
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('perfis.diameterBruto')}
-            </Text>
+            <Text style={s.labelInput}>{t('perfis.diameterBruto')}</Text>
 
             <TextInput
               style={s.input}
@@ -438,9 +403,7 @@ M30`;
           </View>
 
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('perfis.betweenFaces')}
-            </Text>
+            <Text style={s.labelInput}>{t('perfis.betweenFaces')}</Text>
 
             <TextInput
               style={s.input}
@@ -453,9 +416,7 @@ M30`;
 
         <View style={s.gridInputs}>
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('perfis.vertexRadius')}
-            </Text>
+            <Text style={s.labelInput}>{t('perfis.vertexRadius')}</Text>
 
             <TextInput
               style={s.input}
@@ -466,9 +427,7 @@ M30`;
           </View>
 
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('perfis.numSidesOther')}
-            </Text>
+            <Text style={s.labelInput}>{t('perfis.numSidesOther')}</Text>
 
             <TextInput
               style={s.input}
@@ -484,9 +443,7 @@ M30`;
 
         <View style={s.gridInputs}>
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('perfis.pieceLength')}
-            </Text>
+            <Text style={s.labelInput}>{t('perfis.pieceLength')}</Text>
 
             <TextInput
               style={s.input}
@@ -497,9 +454,7 @@ M30`;
           </View>
 
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('perfis.passDepth')}
-            </Text>
+            <Text style={s.labelInput}>{t('perfis.passDepth')}</Text>
 
             <TextInput
               style={s.input}
@@ -512,155 +467,135 @@ M30`;
       </View>
 
       <View style={s.card}>
-        <Text style={s.cardTitle}>
-          {t('perfis.results')}
-        </Text>
-{subAba === 'Cálculo inverso' && (
-  <View
-    style={{
-      backgroundColor: '#141202',
-      borderWidth: 1,
-      borderColor: '#3a3200',
-      borderRadius: 4,
-      padding: 8,
-      marginBottom: 10
-    }}
-  >
-    <Text
-      style={{
-        color: '#FFD400',
-        fontSize: 11
-      }}
-    >
-      {t('perfis.inverseCalcHint')}
-    </Text>
-  </View>
-)}
+        <Text style={s.cardTitle}>{t('perfis.results')}</Text>
+        {subAba === 'Cálculo inverso' && (
+          <View
+            style={{
+              backgroundColor: '#141202',
+              borderWidth: 1,
+              borderColor: '#3a3200',
+              borderRadius: 4,
+              padding: 8,
+              marginBottom: 10,
+            }}
+          >
+            <Text
+              style={{
+                color: '#FFD400',
+                fontSize: 11,
+              }}
+            >
+              {t('perfis.inverseCalcHint')}
+            </Text>
+          </View>
+        )}
         {resultados.map((item, index) => (
           <View key={index} style={s.linhaTabela}>
-            <Text style={s.txtWhite}>
-              {item.n}
-            </Text>
+            <Text style={s.txtWhite}>{item.n}</Text>
 
             <Text
-  style={[
-    s.txtYellow,
-    {
-      flex: 1,
-      textAlign: 'left',
-      flexWrap: 'wrap'
-    }
-  ]}
->
-  {item.v}
-</Text>
+              style={[
+                s.txtYellow,
+                {
+                  flex: 1,
+                  textAlign: 'left',
+                  flexWrap: 'wrap',
+                },
+              ]}
+            >
+              {item.v}
+            </Text>
           </View>
         ))}
       </View>
-<View style={s.card}>
-  <Text style={s.cardTitle}>
-    {t('perfis.dimVerification')}
-  </Text>
-
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.betweenFaces')}</Text>
-    <Text style={s.txtYellow}>{entreFaces} mm</Text>
-  </View>
-
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.diameterBruto')}</Text>
-    <Text style={s.txtYellow}>{diametroBruto} mm</Text>
-  </View>
-
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.vertexRadius')}</Text>
-    <Text style={s.txtYellow}>{raioVertice} mm</Text>
-  </View>
-
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.numSides')}</Text>
-    <Text style={s.txtYellow}>{obterLados()}</Text>
-  </View>
-
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.instruments')}</Text>
-    <Text style={s.txtYellow}>{t('perfis.caliperMicrometer')}</Text>
-  </View>
-</View>
-
-<View style={s.card}>
-  <Text style={s.cardTitle}>
-    {t('perfis.fabTips')}
-  </Text>
-
-  <Text style={s.txtWhite}>{t('perfis.tip1')}</Text>
-  <Text style={s.txtWhite}>{t('perfis.tip2')}</Text>
-  <Text style={s.txtWhite}>{t('perfis.tip3')}</Text>
-  <Text style={s.txtWhite}>{t('perfis.tip4')}</Text>
-  <Text style={s.txtWhite}>{t('perfis.tip5')}</Text>
-  <Text style={s.txtWhite}>{t('perfis.tip6')}</Text>
-</View>
       <View style={s.card}>
-        <Text style={s.cardTitle}>
-          {t('perfis.coordinates')}
-        </Text>
+        <Text style={s.cardTitle}>{t('perfis.dimVerification')}</Text>
+
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.betweenFaces')}</Text>
+          <Text style={s.txtYellow}>{entreFaces} mm</Text>
+        </View>
+
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.diameterBruto')}</Text>
+          <Text style={s.txtYellow}>{diametroBruto} mm</Text>
+        </View>
+
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.vertexRadius')}</Text>
+          <Text style={s.txtYellow}>{raioVertice} mm</Text>
+        </View>
+
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.numSides')}</Text>
+          <Text style={s.txtYellow}>{obterLados()}</Text>
+        </View>
+
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.instruments')}</Text>
+          <Text style={s.txtYellow}>{t('perfis.caliperMicrometer')}</Text>
+        </View>
+      </View>
+
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{t('perfis.fabTips')}</Text>
+
+        <Text style={s.txtWhite}>{t('perfis.tip1')}</Text>
+        <Text style={s.txtWhite}>{t('perfis.tip2')}</Text>
+        <Text style={s.txtWhite}>{t('perfis.tip3')}</Text>
+        <Text style={s.txtWhite}>{t('perfis.tip4')}</Text>
+        <Text style={s.txtWhite}>{t('perfis.tip5')}</Text>
+        <Text style={s.txtWhite}>{t('perfis.tip6')}</Text>
+      </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{t('perfis.coordinates')}</Text>
 
         {coordenadas.map((ponto) => (
           <View key={ponto.id} style={s.linhaTabela}>
-            <Text style={s.txtWhite}>
-              P{ponto.id}
-            </Text>
+            <Text style={s.txtWhite}>P{ponto.id}</Text>
 
-            <Text style={s.txtGray}>
-              {ponto.ang}°
-            </Text>
+            <Text style={s.txtGray}>{ponto.ang}°</Text>
 
-            <Text style={s.txtYellow}>
-              X {ponto.x}
-            </Text>
+            <Text style={s.txtYellow}>X {ponto.x}</Text>
 
-            <Text style={s.txtYellow}>
-              Y {ponto.y}
-            </Text>
+            <Text style={s.txtYellow}>Y {ponto.y}</Text>
           </View>
         ))}
       </View>
 
       <View style={s.card}>
-  <Text style={s.cardTitle}>
-    {t('perfis.finalInspection')}
-  </Text>
+        <Text style={s.cardTitle}>{t('perfis.finalInspection')}</Text>
 
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.caliper')}</Text>
-    <Text style={s.txtYellow}>{t('perfis.checkBetweenFaces')}</Text>
-  </View>
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.caliper')}</Text>
+          <Text style={s.txtYellow}>{t('perfis.checkBetweenFaces')}</Text>
+        </View>
 
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.micrometer')}</Text>
-    <Text style={s.txtYellow}>{t('perfis.checkDiameter')}</Text>
-  </View>
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.micrometer')}</Text>
+          <Text style={s.txtYellow}>{t('perfis.checkDiameter')}</Text>
+        </View>
 
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.protractor')}</Text>
-    <Text style={s.txtYellow}>{t('perfis.checkAngularDivision')}</Text>
-  </View>
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.protractor')}</Text>
+          <Text style={s.txtYellow}>{t('perfis.checkAngularDivision')}</Text>
+        </View>
 
-  <View style={s.linhaTabela}>
-    <Text style={s.txtWhite}>{t('perfis.dialIndicator')}</Text>
-    <Text style={s.txtYellow}>{t('perfis.checkConcentricity')}</Text>
-  </View>
-</View>
+        <View style={s.linhaTabela}>
+          <Text style={s.txtWhite}>{t('perfis.dialIndicator')}</Text>
+          <Text style={s.txtYellow}>{t('perfis.checkConcentricity')}</Text>
+        </View>
+      </View>
 
       <View style={s.card}>
-        <View style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
-          <Text style={s.cardTitle}>
-            {t('perfis.gcodeGen')}
-          </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={s.cardTitle}>{t('perfis.gcodeGen')}</Text>
 
           <TouchableOpacity
             onPress={() => setGcodeAtivo(!gcodeAtivo)}
@@ -670,49 +605,46 @@ M30`;
               borderColor: gcodeAtivo ? '#FFD400' : '#333',
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
-            <Text style={{
-              color: gcodeAtivo ? '#000' : '#777',
-              fontSize: 10,
-              fontWeight: 'bold'
-            }}>
+            <Text
+              style={{
+                color: gcodeAtivo ? '#000' : '#777',
+                fontSize: 10,
+                fontWeight: 'bold',
+              }}
+            >
               {gcodeAtivo ? 'ON' : 'OFF'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={s.txtGray}>
-  {t('perfis.machineDesc')}
-</Text>
+        <Text style={s.txtGray}>{t('perfis.machineDesc')}</Text>
 
-<ScrollView
-  horizontal
-  showsHorizontalScrollIndicator={false}
-  contentContainerStyle={{ gap: 4, marginTop: 8, marginBottom: 8 }}
->
-  {CONTROLES_CNC.map((item) => (
-    <TouchableOpacity
-      key={item}
-      style={[s.btnTipo, controleCnc === item && s.btnTipoAtivo]}
-      onPress={() => setControleCnc(item)}
-    >
-      <Text style={[s.btnTipoText, controleCnc === item && s.btnTipoTextAtivo]}>
-        {item}
-      </Text>
-    </TouchableOpacity>
-  ))}
-</ScrollView>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 4, marginTop: 8, marginBottom: 8 }}
+        >
+          {CONTROLES_CNC.map((item) => (
+            <TouchableOpacity
+              key={item}
+              style={[s.btnTipo, controleCnc === item && s.btnTipoAtivo]}
+              onPress={() => setControleCnc(item)}
+            >
+              <Text style={[s.btnTipoText, controleCnc === item && s.btnTipoTextAtivo]}>
+                {item}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
 
-{gcodeAtivo && (
-  <View style={s.terminal}>
-    <Text style={s.txtGcode}>
-      {gcode}
-    </Text>
-  </View>
-)}
-
+        {gcodeAtivo && (
+          <View style={s.terminal}>
+            <Text style={s.txtGcode}>{gcode}</Text>
+          </View>
+        )}
       </View>
     </CasillasLayout>
   );

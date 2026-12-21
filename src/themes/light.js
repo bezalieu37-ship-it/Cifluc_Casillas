@@ -33,7 +33,7 @@ const light = {
   overlay: 'rgba(255,255,255,0.85)',
   headerOverlay: 'rgba(255,255,255,0.90)',
   bottomBarBg: '#FFFFFF',
-  btnDangerBorder: '#FFCCCC'
+  btnDangerBorder: '#FFCCCC',
 };
 
 export default light;

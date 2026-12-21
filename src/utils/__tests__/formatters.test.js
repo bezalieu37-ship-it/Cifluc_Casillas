@@ -1,14 +1,30 @@
 import {
-  formatNumber, formatNumberBR, formatMm, formatDeg,
-  formatRpm, formatVc, formatFeedRev, formatFeedMin, formatPercent,
-  limparNumeroTexto, numeroParaInput,
-  montarLinhaRelatorio, montarRelatorioSimples,
-  num, n, formatar, formatMM, formatCoord, formatAng, formatarGcode,
-  mdc, simplificar, primo,
+  formatNumber,
+  formatNumberBR,
+  formatMm,
+  formatDeg,
+  formatRpm,
+  formatVc,
+  formatFeedRev,
+  formatFeedMin,
+  formatPercent,
+  limparNumeroTexto,
+  numeroParaInput,
+  montarLinhaRelatorio,
+  montarRelatorioSimples,
+  num,
+  n,
+  formatar,
+  formatMM,
+  formatCoord,
+  formatAng,
+  formatarGcode,
+  mdc,
+  simplificar,
+  primo,
 } from '../formatters';
 
 describe('formatters', () => {
-
   // ── formatNumber ─────────────────────────────────────────
   describe('formatNumber', () => {
     test('formata para 3 casas por padrão', () => {

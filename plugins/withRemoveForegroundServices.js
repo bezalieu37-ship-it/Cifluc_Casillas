@@ -17,11 +17,13 @@ const PERMISSIONS_TO_REMOVE = [
   'android.permission.POST_NOTIFICATIONS',
   'android.permission.RECORD_AUDIO',
   'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
 ];
 
 const SERVICES_TO_REMOVE = [
-  '.service.AudioControlsService',
-  '.service.AudioRecordingService',
+  'expo.modules.audio.service.AudioControlsService',
+  'expo.modules.audio.service.AudioRecordingService',
 ];
 
 module.exports = function withRemoveForegroundServices(config) {
@@ -64,7 +66,9 @@ module.exports = function withRemoveForegroundServices(config) {
         },
       }));
       application.service = [
-        ...(application.service || []),
+        ...(application.service || []).filter(
+          (service) => !SERVICES_TO_REMOVE.includes(service.$['android:name'])
+        ),
         ...removeServices,
       ];
     }

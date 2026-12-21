@@ -1,7 +1,6 @@
 import { gerarGcode, gerarGcodeRosca } from '../gcodeService';
 
 describe('gcodeService', () => {
-
   // ── gerarGcode ──────────────────────────────────────────
   describe('gerarGcode', () => {
     const dadosBasicos = { rpm: 1000, x: 10, y: 20, z: 5, zFinal: -10, avanco: 0.2 };

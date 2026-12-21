@@ -36,7 +36,7 @@ export default function AppNavigator() {
         initialRouteName="Splash"
         screenOptions={{
           headerShown: false,
-          animation: 'none'
+          animation: 'none',
         }}
       >
         <Stack.Screen name="Splash" component={SplashScreen} />

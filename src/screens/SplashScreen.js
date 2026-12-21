@@ -1,11 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-import {
-  View,
-  StyleSheet,
-  Animated,
-  Image
-} from 'react-native';
+import { View, StyleSheet, Animated, Image } from 'react-native';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
@@ -15,7 +10,7 @@ const audioSource = require('../../assets/audio/intro.mp3');
 const STORAGE_CONFIG_KEY = '@CIFLUC_CASILLAS_CONFIG';
 
 export default function SplashScreen({ navigation }) {
-  const { theme } = useTheme();
+  const { theme: _theme } = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const progress = useRef(new Animated.Value(0)).current;
   const player = useAudioPlayer(audioSource);
@@ -35,7 +30,7 @@ export default function SplashScreen({ navigation }) {
         await setAudioModeAsync({
           playsInSilentMode: true,
           interruptionMode: 'mixWithOthers',
-          shouldRouteThroughEarpiece: false
+          shouldRouteThroughEarpiece: false,
         });
 
         player.volume = 1.0;
@@ -48,13 +43,13 @@ export default function SplashScreen({ navigation }) {
     Animated.timing(fadeAnim, {
       toValue: 1,
       duration: 800,
-      useNativeDriver: true
+      useNativeDriver: true,
     }).start();
 
     Animated.timing(progress, {
       toValue: 100,
       duration: 4200,
-      useNativeDriver: false
+      useNativeDriver: false,
     }).start();
 
     iniciarAudio();
@@ -91,9 +86,9 @@ export default function SplashScreen({ navigation }) {
             {
               width: progress.interpolate({
                 inputRange: [0, 100],
-                outputRange: ['0%', '100%']
-              })
-            }
+                outputRange: ['0%', '100%'],
+              }),
+            },
           ]}
         />
       </View>
@@ -106,19 +101,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000',
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
 
   imageBox: {
     width: '100%',
     height: '88%',
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
 
   image: {
     width: '100%',
-    height: '100%'
+    height: '100%',
   },
 
   progressContainer: {
@@ -130,11 +125,11 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#005B8F'
+    borderColor: '#005B8F',
   },
 
   progressBar: {
     height: 8,
-    backgroundColor: '#00AEEF'
-  }
+    backgroundColor: '#00AEEF',
+  },
 });

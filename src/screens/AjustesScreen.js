@@ -1,32 +1,18 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  TouchableOpacity
-} from 'react-native';
+import { Text, View, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 
-import CasillasLayout, {
-  casillasStyles as styles,
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 
-const SUBABAS = [
-  'Cálculo de Ajuste',
-  'Escolher Tolerância',
-  'Sugestão por Pedido',
-  'Consulta ISO'
-];
+const SUBABAS = ['Cálculo de Ajuste', 'Escolher Tolerância', 'Sugestão por Pedido', 'Consulta ISO'];
 
 const SUBABA_KEYS = {
   'Cálculo de Ajuste': 'ajustes.tabCalculation',
   'Escolher Tolerância': 'ajustes.tabTolerance',
   'Sugestão por Pedido': 'ajustes.tabRequest',
-  'Consulta ISO': 'ajustes.tabIsoLookup'
+  'Consulta ISO': 'ajustes.tabIsoLookup',
 };
 
 const LETRAS_FURO = ['H', 'G', 'F', 'JS', 'K', 'M', 'N', 'P'];
@@ -34,11 +20,24 @@ const LETRAS_EIXO = ['h', 'g', 'f', 'js', 'j', 'k', 'm', 'n', 'p', 's'];
 const CLASSES_IT = ['4', '5', '6', '7', '8', '9'];
 
 const DESCRICOES = {
-  H: 'ajustes.descH', G: 'ajustes.descG', F: 'ajustes.descF', JS: 'ajustes.descJS',
-  K: 'ajustes.descK', M: 'ajustes.descM', N: 'ajustes.descN', P: 'ajustes.descP',
-  h: 'ajustes.desch', g: 'ajustes.descg', f: 'ajustes.descf', js: 'ajustes.descjs',
-  j: 'ajustes.descj', k: 'ajustes.desck', m: 'ajustes.descm', n: 'ajustes.descn',
-  p: 'ajustes.descp', s: 'ajustes.descs'
+  H: 'ajustes.descH',
+  G: 'ajustes.descG',
+  F: 'ajustes.descF',
+  JS: 'ajustes.descJS',
+  K: 'ajustes.descK',
+  M: 'ajustes.descM',
+  N: 'ajustes.descN',
+  P: 'ajustes.descP',
+  h: 'ajustes.desch',
+  g: 'ajustes.descg',
+  f: 'ajustes.descf',
+  js: 'ajustes.descjs',
+  j: 'ajustes.descj',
+  k: 'ajustes.desck',
+  m: 'ajustes.descm',
+  n: 'ajustes.descn',
+  p: 'ajustes.descp',
+  s: 'ajustes.descs',
 };
 
 export default function AjustesScreen({ navigation }) {
@@ -58,7 +57,9 @@ export default function AjustesScreen({ navigation }) {
   const [sugestaoPrincipal, setSugestaoPrincipal] = useState('H7/h6');
   const [sugestaoAlternativas, setSugestaoAlternativas] = useState(['H7/g6', 'H7/js6']);
   const [sugestaoMetodoKey, setSugestaoMetodoKey] = useState('ajustes.suggestionStandardMethod');
-  const [sugestaoAplicacoesKey, setSugestaoAplicacoesKey] = useState('ajustes.suggestionStandardApplications');
+  const [sugestaoAplicacoesKey, setSugestaoAplicacoesKey] = useState(
+    'ajustes.suggestionStandardApplications',
+  );
   const [pedido, setPedido] = useState(() => t('ajustes.requestExampleValue'));
 
   const [resultados, setResultados] = useState([]);
@@ -102,7 +103,7 @@ export default function AjustesScreen({ navigation }) {
       6: 2.5,
       7: 4,
       8: 6.3,
-      9: 10
+      9: 10,
     };
 
     return base * (fator[it] || 4);
@@ -141,7 +142,7 @@ export default function AjustesScreen({ navigation }) {
       return {
         tipo: t('ajustes.clearanceType'),
         detalhe: t('ajustes.clearanceDetail'),
-        metodo: t('ajustes.clearanceMethod')
+        metodo: t('ajustes.clearanceMethod'),
       };
     }
 
@@ -149,14 +150,14 @@ export default function AjustesScreen({ navigation }) {
       return {
         tipo: t('ajustes.interferenceType'),
         detalhe: t('ajustes.interferenceDetail'),
-        metodo: t('ajustes.interferenceMethod')
+        metodo: t('ajustes.interferenceMethod'),
       };
     }
 
     return {
       tipo: t('ajustes.transitionType'),
       detalhe: t('ajustes.transitionDetail'),
-      metodo: t('ajustes.transitionMethod')
+      metodo: t('ajustes.transitionMethod'),
     };
   }
 
@@ -172,7 +173,7 @@ export default function AjustesScreen({ navigation }) {
       alternativas: ['H7/g6', 'H7/js6'],
       tipoKey: 'ajustes.suggestionStandardType',
       metodoKey: 'ajustes.suggestionStandardMethod',
-      aplicacoesKey: 'ajustes.suggestionStandardApplications'
+      aplicacoesKey: 'ajustes.suggestionStandardApplications',
     };
 
     if (
@@ -194,7 +195,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H7/n6', 'H7/s6'],
         tipoKey: 'ajustes.suggestionPressType',
         metodoKey: 'ajustes.suggestionPressMethod',
-        aplicacoesKey: 'ajustes.suggestionPressApplications'
+        aplicacoesKey: 'ajustes.suggestionPressApplications',
       };
     }
 
@@ -216,7 +217,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H7/p6', 'H7/n6'],
         tipoKey: 'ajustes.suggestionStrongType',
         metodoKey: 'ajustes.suggestionStrongMethod',
-        aplicacoesKey: 'ajustes.suggestionStrongApplications'
+        aplicacoesKey: 'ajustes.suggestionStrongApplications',
       };
     }
 
@@ -241,7 +242,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H8/f7', 'H7/h6'],
         tipoKey: 'ajustes.suggestionSlideType',
         metodoKey: 'ajustes.suggestionSlideMethod',
-        aplicacoesKey: 'ajustes.suggestionSlideApplications'
+        aplicacoesKey: 'ajustes.suggestionSlideApplications',
       };
     }
 
@@ -265,7 +266,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H7/g6', 'H8/h7'],
         tipoKey: 'ajustes.suggestionRotationType',
         metodoKey: 'ajustes.suggestionRotationMethod',
-        aplicacoesKey: 'ajustes.suggestionRotationApplications'
+        aplicacoesKey: 'ajustes.suggestionRotationApplications',
       };
     }
 
@@ -285,7 +286,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H7/j6', 'H7/m6'],
         tipoKey: 'ajustes.suggestionBearingType',
         metodoKey: 'ajustes.suggestionBearingMethod',
-        aplicacoesKey: 'ajustes.suggestionBearingApplications'
+        aplicacoesKey: 'ajustes.suggestionBearingApplications',
       };
     }
 
@@ -307,7 +308,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H7/j6', 'H7/js6'],
         tipoKey: 'ajustes.suggestionPrecisionType',
         metodoKey: 'ajustes.suggestionPrecisionMethod',
-        aplicacoesKey: 'ajustes.suggestionPrecisionApplications'
+        aplicacoesKey: 'ajustes.suggestionPrecisionApplications',
       };
     }
 
@@ -331,7 +332,7 @@ export default function AjustesScreen({ navigation }) {
         alternativas: ['H7/js6', 'H7/k6'],
         tipoKey: 'ajustes.suggestionKeywayType',
         metodoKey: 'ajustes.suggestionKeywayMethod',
-        aplicacoesKey: 'ajustes.suggestionKeywayApplications'
+        aplicacoesKey: 'ajustes.suggestionKeywayApplications',
       };
     }
 
@@ -388,7 +389,7 @@ export default function AjustesScreen({ navigation }) {
       { id: 'clearanceMin', n: t('ajustes.minClearance'), v: `${mm(folgaMin)} mm` },
       { id: 'clearanceMax', n: t('ajustes.maxClearance'), v: `${mm(folgaMax)} mm` },
       { id: 'holeIT', n: t('ajustes.holeIT'), v: `${microns(itFuro)} µm` },
-      { id: 'shaftIT', n: t('ajustes.shaftIT'), v: `${microns(itEixo)} µm` }
+      { id: 'shaftIT', n: t('ajustes.shaftIT'), v: `${microns(itEixo)} µm` },
     ];
 
     const textoTerminal =
@@ -417,14 +418,7 @@ export default function AjustesScreen({ navigation }) {
 
   useEffect(() => {
     calcular();
-  }, [
-    diametro,
-    letraFuro,
-    classeFuro,
-    letraEixo,
-    classeEixo,
-    t
-  ]);
+  }, [diametro, letraFuro, classeFuro, letraEixo, classeEixo, t]);
 
   const relatorio =
     `${t('ajustes.reportTitle')}\n\n` +
@@ -448,17 +442,9 @@ export default function AjustesScreen({ navigation }) {
             <TouchableOpacity
               key={item}
               onPress={() => setSubAba(item)}
-              style={[
-                s.btnTipo,
-                subAba === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, subAba === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  subAba === item && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, subAba === item && s.btnTipoTextAtivo]}>
                 {t(SUBABA_KEYS[item])}
               </Text>
             </TouchableOpacity>
@@ -499,17 +485,9 @@ export default function AjustesScreen({ navigation }) {
                 <TouchableOpacity
                   key={item}
                   onPress={() => setLetraFuro(item)}
-                  style={[
-                    s.btnTipo,
-                    letraFuro === item && s.btnTipoAtivo
-                  ]}
+                  style={[s.btnTipo, letraFuro === item && s.btnTipoAtivo]}
                 >
-                  <Text
-                    style={[
-                      s.btnTipoText,
-                      letraFuro === item && s.btnTipoTextAtivo
-                    ]}
-                  >
+                  <Text style={[s.btnTipoText, letraFuro === item && s.btnTipoTextAtivo]}>
                     {item}
                   </Text>
                 </TouchableOpacity>
@@ -521,17 +499,9 @@ export default function AjustesScreen({ navigation }) {
                 <TouchableOpacity
                   key={item}
                   onPress={() => setClasseFuro(item)}
-                  style={[
-                    s.btnTipo,
-                    classeFuro === item && s.btnTipoAtivo
-                  ]}
+                  style={[s.btnTipo, classeFuro === item && s.btnTipoAtivo]}
                 >
-                  <Text
-                    style={[
-                      s.btnTipoText,
-                      classeFuro === item && s.btnTipoTextAtivo
-                    ]}
-                  >
+                  <Text style={[s.btnTipoText, classeFuro === item && s.btnTipoTextAtivo]}>
                     IT{item}
                   </Text>
                 </TouchableOpacity>
@@ -547,17 +517,9 @@ export default function AjustesScreen({ navigation }) {
                 <TouchableOpacity
                   key={item}
                   onPress={() => setLetraEixo(item)}
-                  style={[
-                    s.btnTipo,
-                    letraEixo === item && s.btnTipoAtivo
-                  ]}
+                  style={[s.btnTipo, letraEixo === item && s.btnTipoAtivo]}
                 >
-                  <Text
-                    style={[
-                      s.btnTipoText,
-                      letraEixo === item && s.btnTipoTextAtivo
-                    ]}
-                  >
+                  <Text style={[s.btnTipoText, letraEixo === item && s.btnTipoTextAtivo]}>
                     {item}
                   </Text>
                 </TouchableOpacity>
@@ -569,17 +531,9 @@ export default function AjustesScreen({ navigation }) {
                 <TouchableOpacity
                   key={item}
                   onPress={() => setClasseEixo(item)}
-                  style={[
-                    s.btnTipo,
-                    classeEixo === item && s.btnTipoAtivo
-                  ]}
+                  style={[s.btnTipo, classeEixo === item && s.btnTipoAtivo]}
                 >
-                  <Text
-                    style={[
-                      s.btnTipoText,
-                      classeEixo === item && s.btnTipoTextAtivo
-                    ]}
-                  >
+                  <Text style={[s.btnTipoText, classeEixo === item && s.btnTipoTextAtivo]}>
                     IT{item}
                   </Text>
                 </TouchableOpacity>
@@ -606,10 +560,7 @@ export default function AjustesScreen({ navigation }) {
             />
 
             <TouchableOpacity
-              style={[
-                s.btnTipoAtivo,
-                { padding: 10, borderRadius: 4, marginTop: 10 }
-              ]}
+              style={[s.btnTipoAtivo, { padding: 10, borderRadius: 4, marginTop: 10 }]}
               onPress={() => {
                 const resposta = analisarPedido();
                 setTerminal(resposta);
@@ -628,7 +579,7 @@ export default function AjustesScreen({ navigation }) {
               borderColor: '#3a3200',
               borderRadius: 4,
               padding: 10,
-              marginTop: 12
+              marginTop: 12,
             }}
           >
             <Text style={{ color: '#FFD400', fontSize: 11, fontWeight: 'bold' }}>
@@ -639,9 +590,7 @@ export default function AjustesScreen({ navigation }) {
               {sugestaoPrincipal}
             </Text>
 
-            <Text style={{ color: '#888', fontSize: 12, marginTop: 6 }}>
-              {t(sugestaoTextoKey)}
-            </Text>
+            <Text style={{ color: '#888', fontSize: 12, marginTop: 6 }}>{t(sugestaoTextoKey)}</Text>
           </View>
 
           <View style={s.card}>
@@ -649,7 +598,9 @@ export default function AjustesScreen({ navigation }) {
 
             {sugestaoAlternativas.map((item, index) => (
               <View key={index} style={s.linhaTabela}>
-                <Text style={s.txtWhite}>{t('ajustes.option')} {index + 1}</Text>
+                <Text style={s.txtWhite}>
+                  {t('ajustes.option')} {index + 1}
+                </Text>
                 <Text style={s.txtYellow}>{item}</Text>
               </View>
             ))}
@@ -688,7 +639,14 @@ export default function AjustesScreen({ navigation }) {
         <Text style={s.cardTitle}>{t('ajustes.fitResultTitle')}</Text>
 
         {resultados.map((item, index) => {
-          const destaque = ['nominal', 'hole', 'shaft', 'fitType', 'clearanceMin', 'clearanceMax'].includes(item.id);
+          const destaque = [
+            'nominal',
+            'hole',
+            'shaft',
+            'fitType',
+            'clearanceMin',
+            'clearanceMax',
+          ].includes(item.id);
 
           return (
             <View
@@ -701,20 +659,18 @@ export default function AjustesScreen({ navigation }) {
                   paddingVertical: 8,
                   borderBottomWidth: 1,
                   borderColor: '#111',
-                  gap: 10
+                  gap: 10,
                 },
                 destaque && {
                   backgroundColor: '#1C1A0A',
                   borderLeftWidth: 4,
                   borderLeftColor: '#FFD400',
                   paddingHorizontal: 6,
-                  borderRadius: 4
-                }
+                  borderRadius: 4,
+                },
               ]}
             >
-              <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>
-                {item.n}
-              </Text>
+              <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>{item.n}</Text>
 
               <Text
                 style={[
@@ -722,8 +678,8 @@ export default function AjustesScreen({ navigation }) {
                   {
                     width: 170,
                     textAlign: 'right',
-                    flexWrap: 'wrap'
-                  }
+                    flexWrap: 'wrap',
+                  },
                 ]}
               >
                 {item.v}
@@ -779,7 +735,7 @@ export default function AjustesScreen({ navigation }) {
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
-            alignItems: 'center'
+            alignItems: 'center',
           }}
         >
           <Text style={s.cardTitle}>{t('ajustes.machiningTitle')}</Text>
@@ -792,14 +748,14 @@ export default function AjustesScreen({ navigation }) {
               borderColor: planoAtivo ? '#FFD400' : '#333',
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
             <Text
               style={{
                 color: planoAtivo ? '#000' : '#777',
                 fontSize: 10,
-                fontWeight: 'bold'
+                fontWeight: 'bold',
               }}
             >
               {planoAtivo ? 'ON' : 'OFF'}
@@ -809,9 +765,7 @@ export default function AjustesScreen({ navigation }) {
 
         {planoAtivo && (
           <View style={s.terminal}>
-            <Text style={s.txtGcode}>
-              {plano}
-            </Text>
+            <Text style={s.txtGcode}>{plano}</Text>
           </View>
         )}
       </View>

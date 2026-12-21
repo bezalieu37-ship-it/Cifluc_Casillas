@@ -9,7 +9,7 @@ import {
   StatusBar,
   Modal,
   Share,
-  Alert
+  Alert,
 } from 'react-native';
 
 import { useLanguage } from '../contexts/LanguageContext';
@@ -20,7 +20,7 @@ function getStyles(theme) {
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: theme.bg
+      backgroundColor: theme.bg,
     },
 
     header: {
@@ -28,14 +28,14 @@ function getStyles(theme) {
       paddingHorizontal: 14,
       paddingBottom: 12,
       borderBottomWidth: 1,
-      borderBottomColor: theme.border
+      borderBottomColor: theme.border,
     },
 
     title: {
       color: theme.yellow,
       fontSize: 21,
       fontWeight: '900',
-      textAlign: 'center'
+      textAlign: 'center',
     },
 
     sub: {
@@ -43,12 +43,12 @@ function getStyles(theme) {
       fontSize: 11,
       textAlign: 'center',
       marginTop: 4,
-      fontWeight: 'bold'
+      fontWeight: 'bold',
     },
 
     content: {
       flex: 1,
-      padding: 10
+      padding: 10,
     },
 
     introCard: {
@@ -57,20 +57,20 @@ function getStyles(theme) {
       borderColor: theme.green + '44',
       borderRadius: 8,
       padding: 12,
-      marginBottom: 10
+      marginBottom: 10,
     },
 
     introTitle: {
       color: theme.green,
       fontSize: 14,
       fontWeight: '900',
-      marginBottom: 6
+      marginBottom: 6,
     },
 
     introText: {
       color: theme.textSecondary,
       fontSize: 12,
-      lineHeight: 18
+      lineHeight: 18,
     },
 
     card: {
@@ -79,20 +79,20 @@ function getStyles(theme) {
       borderColor: theme.cardBorder,
       borderRadius: 8,
       padding: 12,
-      marginBottom: 10
+      marginBottom: 10,
     },
 
     cardTitle: {
       color: theme.yellow,
       fontSize: 14,
       fontWeight: '900',
-      marginBottom: 7
+      marginBottom: 7,
     },
 
     text: {
       color: theme.textSecondary,
       fontSize: 12,
-      lineHeight: 18
+      lineHeight: 18,
     },
 
     warn: {
@@ -101,20 +101,20 @@ function getStyles(theme) {
       borderColor: theme.yellow,
       borderRadius: 8,
       padding: 12,
-      marginBottom: 10
+      marginBottom: 10,
     },
 
     warnTitle: {
       color: theme.yellow,
       fontSize: 13,
       fontWeight: '900',
-      marginBottom: 5
+      marginBottom: 5,
     },
 
     warnText: {
       color: theme.textSecondary,
       fontSize: 12,
-      lineHeight: 18
+      lineHeight: 18,
     },
 
     bottom: {
@@ -129,7 +129,7 @@ function getStyles(theme) {
       paddingTop: 8,
       paddingBottom: 10,
       flexDirection: 'row',
-      gap: 6
+      gap: 6,
     },
 
     bottomButton: {
@@ -139,20 +139,20 @@ function getStyles(theme) {
       borderColor: theme.border,
       borderRadius: 6,
       paddingVertical: 10,
-      alignItems: 'center'
+      alignItems: 'center',
     },
 
     bottomText: {
       color: theme.yellow,
       fontSize: 11,
-      fontWeight: 'bold'
+      fontWeight: 'bold',
     },
 
     modalFundo: {
       flex: 1,
       backgroundColor: theme.modalBg,
       justifyContent: 'center',
-      padding: 14
+      padding: 14,
     },
 
     modalBox: {
@@ -161,7 +161,7 @@ function getStyles(theme) {
       borderWidth: 1,
       borderColor: theme.cardBorder,
       borderRadius: 10,
-      padding: 14
+      padding: 14,
     },
 
     modalTitle: {
@@ -169,13 +169,13 @@ function getStyles(theme) {
       fontSize: 16,
       fontWeight: '900',
       marginBottom: 10,
-      textAlign: 'center'
+      textAlign: 'center',
     },
 
     modalText: {
       color: theme.textSecondary,
       fontSize: 12,
-      lineHeight: 18
+      lineHeight: 18,
     },
 
     modalButton: {
@@ -185,13 +185,13 @@ function getStyles(theme) {
       borderRadius: 7,
       paddingVertical: 10,
       marginTop: 12,
-      alignItems: 'center'
+      alignItems: 'center',
     },
 
     modalButtonText: {
       color: theme.yellow,
-      fontWeight: '900'
-    }
+      fontWeight: '900',
+    },
   });
 }
 
@@ -215,7 +215,7 @@ const SECTION_SPECS = [
   ['manual.quick17Title', 'manual.section14Body'],
   ['manual.quick18Title', 'manual.section17Body'],
   ['manual.quick19Title', 'manual.section18Body'],
-  ['manual.quick20Title', 'manual.section17Body']
+  ['manual.quick20Title', 'manual.section17Body'],
 ];
 
 export default function ManualScreen({ navigation }) {
@@ -227,7 +227,7 @@ export default function ManualScreen({ navigation }) {
 
   const sections = SECTION_SPECS.map(([titleKey, bodyKey]) => ({
     titulo: t(titleKey),
-    texto: t(bodyKey)
+    texto: t(bodyKey),
   }));
 
   function montarManualCompleto() {
@@ -236,7 +236,7 @@ export default function ManualScreen({ navigation }) {
       t('manual.manualTextSubtitle'),
       '',
       t('manual.manualTextIntro'),
-      ''
+      '',
     ];
 
     sections.forEach((secao) => {
@@ -245,10 +245,7 @@ export default function ManualScreen({ navigation }) {
       linhas.push('');
     });
 
-    linhas.push(
-      t('manual.finalWarning'),
-      t('manual.finalWarningText')
-    );
+    linhas.push(t('manual.finalWarning'), t('manual.finalWarningText'));
 
     return linhas.join('\n');
   }
@@ -290,11 +287,7 @@ export default function ManualScreen({ navigation }) {
         </View>
 
         {sections.map((secao) => (
-          <Card
-            key={secao.titulo}
-            titulo={secao.titulo}
-            texto={secao.texto}
-          />
+          <Card key={secao.titulo} titulo={secao.titulo} texto={secao.texto} />
         ))}
 
         <View style={styles.warn}>
@@ -311,17 +304,11 @@ export default function ManualScreen({ navigation }) {
           <Text style={styles.bottomText}>{t('common.home')}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.bottomButton}
-          onPress={() => setModal(true)}
-        >
+        <TouchableOpacity style={styles.bottomButton} onPress={() => setModal(true)}>
           <Text style={styles.bottomText}>{t('layout.viewAll')}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.bottomButton}
-          onPress={compartilhar}
-        >
+        <TouchableOpacity style={styles.bottomButton} onPress={compartilhar}>
           <Text style={styles.bottomText}>{t('layout.shareBtn')}</Text>
         </TouchableOpacity>
       </View>
@@ -335,10 +322,7 @@ export default function ManualScreen({ navigation }) {
               <Text style={styles.modalText}>{montarManualCompleto()}</Text>
             </ScrollView>
 
-            <TouchableOpacity
-              style={styles.modalButton}
-              onPress={() => setModal(false)}
-            >
+            <TouchableOpacity style={styles.modalButton} onPress={() => setModal(false)}>
               <Text style={styles.modalButtonText}>{t('common.close')}</Text>
             </TouchableOpacity>
           </View>

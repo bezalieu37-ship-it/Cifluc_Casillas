@@ -28,13 +28,13 @@ export function validarCampoObrigatorio(value, nomeCampo = 'Campo') {
   if (isEmpty(value)) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} é obrigatório.`
+      mensagem: `${nomeCampo} é obrigatório.`,
     };
   }
 
   return {
     ok: true,
-    mensagem: ''
+    mensagem: '',
   };
 }
 
@@ -42,7 +42,7 @@ export function validarNumeroPositivo(value, nomeCampo = 'Campo') {
   if (isEmpty(value)) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} é obrigatório.`
+      mensagem: `${nomeCampo} é obrigatório.`,
     };
   }
 
@@ -51,13 +51,13 @@ export function validarNumeroPositivo(value, nomeCampo = 'Campo') {
   if (!isFinite(n) || n <= 0) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} deve ser maior que zero.`
+      mensagem: `${nomeCampo} deve ser maior que zero.`,
     };
   }
 
   return {
     ok: true,
-    mensagem: ''
+    mensagem: '',
   };
 }
 
@@ -65,7 +65,7 @@ export function validarNumeroNaoNegativo(value, nomeCampo = 'Campo') {
   if (isEmpty(value)) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} é obrigatório.`
+      mensagem: `${nomeCampo} é obrigatório.`,
     };
   }
 
@@ -74,13 +74,13 @@ export function validarNumeroNaoNegativo(value, nomeCampo = 'Campo') {
   if (!isFinite(n) || n < 0) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} não pode ser negativo.`
+      mensagem: `${nomeCampo} não pode ser negativo.`,
     };
   }
 
   return {
     ok: true,
-    mensagem: ''
+    mensagem: '',
   };
 }
 
@@ -90,13 +90,13 @@ export function validarDivisao(divisor, nomeCampo = 'Divisor') {
   if (!isFinite(n) || n === 0) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} não pode ser zero.`
+      mensagem: `${nomeCampo} não pode ser zero.`,
     };
   }
 
   return {
     ok: true,
-    mensagem: ''
+    mensagem: '',
   };
 }
 
@@ -106,20 +106,20 @@ export function validarIntervalo(value, min, max, nomeCampo = 'Campo') {
   if (!isFinite(n)) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} inválido.`
+      mensagem: `${nomeCampo} inválido.`,
     };
   }
 
   if (n < min || n > max) {
     return {
       ok: false,
-      mensagem: `${nomeCampo} deve estar entre ${min} e ${max}.`
+      mensagem: `${nomeCampo} deve estar entre ${min} e ${max}.`,
     };
   }
 
   return {
     ok: true,
-    mensagem: ''
+    mensagem: '',
   };
 }
 
@@ -132,6 +132,6 @@ export function validarLista(validacoes = []) {
 
   return {
     ok: true,
-    mensagem: ''
+    mensagem: '',
   };
 }

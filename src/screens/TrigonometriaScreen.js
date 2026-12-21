@@ -1,16 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  TouchableOpacity
-} from 'react-native';
+import { Text, View, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 
-import CasillasLayout, {
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -21,7 +13,7 @@ const SUBABAS = [
   'Polar → Cartesiano',
   'Cartesiano → Polar',
   'Chanfro / Inclinação',
-  'Coordenadas CNC'
+  'Coordenadas CNC',
 ];
 
 const SUBTAB_LABEL_KEYS = {
@@ -31,7 +23,7 @@ const SUBTAB_LABEL_KEYS = {
   'Polar → Cartesiano': 'trigonometria.tabPolarCartesian',
   'Cartesiano → Polar': 'trigonometria.tabCartesianPolar',
   'Chanfro / Inclinação': 'trigonometria.tabChamfer',
-  'Coordenadas CNC': 'trigonometria.tabCncCoordinates'
+  'Coordenadas CNC': 'trigonometria.tabCncCoordinates',
 };
 
 const CONTROLES = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
@@ -225,7 +217,7 @@ export default function TrigonometriaScreen({ navigation }) {
       subAba === 'Coordenadas CNC' ||
       campoEditado === 'polar'
     ) {
-      const rad = a * Math.PI / 180;
+      const rad = (a * Math.PI) / 180;
 
       r = raioBase;
       x = r * Math.cos(rad);
@@ -242,7 +234,7 @@ export default function TrigonometriaScreen({ navigation }) {
       x = xBase;
       y = yBase;
       r = Math.sqrt(x * x + y * y);
-      a = Math.atan2(y, x) * 180 / Math.PI;
+      a = (Math.atan2(y, x) * 180) / Math.PI;
 
       if (a < 0) a += 360;
 
@@ -253,17 +245,18 @@ export default function TrigonometriaScreen({ navigation }) {
       setHipotenusa(formatar(r));
     }
 
-    if (
-      subAba === 'Triângulo Retângulo' ||
-      subAba === 'Seno/Cosseno/Tangente'
-    ) {
+    if (subAba === 'Triângulo Retângulo' || subAba === 'Seno/Cosseno/Tangente') {
       x = num(catetoX);
       y = num(catetoY);
       r = num(hipotenusa);
 
-      if (campoEditado === 'catetoX' || campoEditado === 'catetoY' || campoEditado === 'triangulo') {
+      if (
+        campoEditado === 'catetoX' ||
+        campoEditado === 'catetoY' ||
+        campoEditado === 'triangulo'
+      ) {
         r = Math.sqrt(x * x + y * y);
-        a = Math.atan2(y, x) * 180 / Math.PI;
+        a = (Math.atan2(y, x) * 180) / Math.PI;
 
         setHipotenusa(formatar(r));
         setRaio(formatar(r));
@@ -273,7 +266,7 @@ export default function TrigonometriaScreen({ navigation }) {
       }
 
       if (campoEditado === 'hipotenusa') {
-        const rad = a * Math.PI / 180;
+        const rad = (a * Math.PI) / 180;
 
         x = r * Math.cos(rad);
         y = r * Math.sin(rad);
@@ -286,7 +279,7 @@ export default function TrigonometriaScreen({ navigation }) {
       }
 
       if (campoEditado === 'angulo') {
-        const rad = a * Math.PI / 180;
+        const rad = (a * Math.PI) / 180;
 
         r = num(hipotenusa) || num(raio);
         x = r * Math.cos(rad);
@@ -304,7 +297,7 @@ export default function TrigonometriaScreen({ navigation }) {
       x = base;
       y = altura;
       r = Math.sqrt(x * x + y * y);
-      a = Math.atan2(y, x) * 180 / Math.PI;
+      a = (Math.atan2(y, x) * 180) / Math.PI;
 
       setCatetoX(formatar(x));
       setCatetoY(formatar(y));
@@ -329,14 +322,14 @@ export default function TrigonometriaScreen({ navigation }) {
       { n: t('trigonometria.sine'), v: formatarTrig(seno) },
       { n: t('trigonometria.cosine'), v: formatarTrig(cosseno) },
       { n: t('trigonometria.tangent'), v: formatarTrig(tangente) },
-      { n: t('trigonometria.quadrant'), v: quadrante, highlight: true }
+      { n: t('trigonometria.quadrant'), v: quadrante, highlight: true },
     ];
 
     if (subAba === 'Chanfro / Inclinação') {
       lista.push(
         { n: t('trigonometria.chamferBase'), v: `${formatar(x)} mm` },
         { n: t('trigonometria.chamferHeight'), v: `${formatar(y)} mm` },
-        { n: t('trigonometria.inclination'), v: `${formatar(a)}°` }
+        { n: t('trigonometria.inclination'), v: `${formatar(a)}°` },
       );
     }
 
@@ -375,7 +368,7 @@ export default function TrigonometriaScreen({ navigation }) {
     baseChanfro,
     alturaChanfro,
     campoEditado,
-    t
+    t,
   ]);
 
   const relatorio =
@@ -467,15 +460,9 @@ export default function TrigonometriaScreen({ navigation }) {
             <TouchableOpacity
               key={item}
               onPress={() => trocarSubAba(item)}
-              style={[
-                s.btnTipo,
-                subAba === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, subAba === item && s.btnTipoAtivo]}
             >
-              <Text style={[
-                s.btnTipoText,
-                subAba === item && s.btnTipoTextAtivo
-              ]}>
+              <Text style={[s.btnTipoText, subAba === item && s.btnTipoTextAtivo]}>
                 {subTabLabel(item)}
               </Text>
             </TouchableOpacity>
@@ -491,21 +478,69 @@ export default function TrigonometriaScreen({ navigation }) {
       <View style={s.card}>
         <Text style={s.cardTitle}>{t('trigonometria.graphicTitle')}</Text>
 
-        <View style={{
-          height: 220,
-          backgroundColor: theme.terminalBg,
-          borderWidth: 1,
-          borderColor: theme.border,
-          borderRadius: 6,
-          position: 'relative',
-          overflow: 'hidden'
-        }}>
-          <View style={{ position: 'absolute', left: 25, right: 25, top: 110, height: 1, backgroundColor: theme.mutedLight }} />
-          <View style={{ position: 'absolute', left: 110, top: 20, bottom: 20, width: 1, backgroundColor: theme.mutedLight }} />
+        <View
+          style={{
+            height: 220,
+            backgroundColor: theme.terminalBg,
+            borderWidth: 1,
+            borderColor: theme.border,
+            borderRadius: 6,
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          <View
+            style={{
+              position: 'absolute',
+              left: 25,
+              right: 25,
+              top: 110,
+              height: 1,
+              backgroundColor: theme.mutedLight,
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              left: 110,
+              top: 20,
+              bottom: 20,
+              width: 1,
+              backgroundColor: theme.mutedLight,
+            }}
+          />
 
-          <View style={{ position: 'absolute', left: 110, top: 110, width: 110, height: 3, backgroundColor: theme.yellow }} />
-          <View style={{ position: 'absolute', left: 217, top: 50, width: 3, height: 63, backgroundColor: theme.green }} />
-          <View style={{ position: 'absolute', left: 110, top: 50, width: 130, height: 3, backgroundColor: '#38bdf8', transform: [{ rotate: '-30deg' }] }} />
+          <View
+            style={{
+              position: 'absolute',
+              left: 110,
+              top: 110,
+              width: 110,
+              height: 3,
+              backgroundColor: theme.yellow,
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              left: 217,
+              top: 50,
+              width: 3,
+              height: 63,
+              backgroundColor: theme.green,
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              left: 110,
+              top: 50,
+              width: 130,
+              height: 3,
+              backgroundColor: '#38bdf8',
+              transform: [{ rotate: '-30deg' }],
+            }}
+          />
 
           <View
             style={{
@@ -517,7 +552,7 @@ export default function TrigonometriaScreen({ navigation }) {
               borderColor: theme.yellow,
               borderRadius: 4,
               paddingHorizontal: 8,
-              paddingVertical: 4
+              paddingVertical: 4,
             }}
           >
             <Text style={{ color: theme.yellow, fontWeight: 'bold', fontSize: 12 }}>
@@ -525,11 +560,43 @@ export default function TrigonometriaScreen({ navigation }) {
             </Text>
           </View>
 
-          <Text style={{ position: 'absolute', left: 155, top: 118, color: theme.yellow, fontWeight: 'bold' }}>X</Text>
-          <Text style={{ position: 'absolute', left: 226, top: 78, color: theme.green, fontWeight: 'bold' }}>Y</Text>
-          <Text style={{ position: 'absolute', left: 160, top: 58, color: '#38bdf8', fontWeight: 'bold' }}>R</Text>
+          <Text
+            style={{
+              position: 'absolute',
+              left: 155,
+              top: 118,
+              color: theme.yellow,
+              fontWeight: 'bold',
+            }}
+          >
+            X
+          </Text>
+          <Text
+            style={{
+              position: 'absolute',
+              left: 226,
+              top: 78,
+              color: theme.green,
+              fontWeight: 'bold',
+            }}
+          >
+            Y
+          </Text>
+          <Text
+            style={{
+              position: 'absolute',
+              left: 160,
+              top: 58,
+              color: '#38bdf8',
+              fontWeight: 'bold',
+            }}
+          >
+            R
+          </Text>
 
-          <Text style={{ position: 'absolute', left: 20, bottom: 12, color: theme.muted, fontSize: 11 }}>
+          <Text
+            style={{ position: 'absolute', left: 20, bottom: 12, color: theme.muted, fontSize: 11 }}
+          >
             {t('trigonometria.diagramText')}
           </Text>
         </View>
@@ -552,20 +619,18 @@ export default function TrigonometriaScreen({ navigation }) {
                   paddingVertical: 8,
                   borderBottomWidth: 1,
                   borderColor: theme.divider,
-                  gap: 10
+                  gap: 10,
                 },
                 destaque && {
                   backgroundColor: theme.yellowDim,
                   borderLeftWidth: 4,
                   borderLeftColor: theme.yellow,
                   paddingHorizontal: 6,
-                  borderRadius: 4
-                }
+                  borderRadius: 4,
+                },
               ]}
             >
-              <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>
-                {item.n}
-              </Text>
+              <Text style={[s.txtWhite, { flex: 1, flexWrap: 'wrap' }]}>{item.n}</Text>
 
               <Text style={[s.txtYellow, { width: 135, textAlign: 'right', flexWrap: 'wrap' }]}>
                 {item.v}
@@ -606,12 +671,16 @@ export default function TrigonometriaScreen({ navigation }) {
         <Text style={s.cardTitle}>{t('trigonometria.fabTips')}</Text>
 
         {[1, 2, 3, 4, 5].map((item) => (
-          <Text key={item} style={s.txtWhite}>{t(`trigonometria.tip${item}`)}</Text>
+          <Text key={item} style={s.txtWhite}>
+            {t(`trigonometria.tip${item}`)}
+          </Text>
         ))}
       </View>
 
       <View style={s.card}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+        >
           <Text style={s.cardTitle}>{t('trigonometria.gcodeTitle')}</Text>
 
           <TouchableOpacity
@@ -622,14 +691,16 @@ export default function TrigonometriaScreen({ navigation }) {
               borderColor: gcodeAtivo ? theme.yellow : theme.border,
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
-            <Text style={{
-              color: gcodeAtivo ? theme.bg : theme.muted,
-              fontSize: 10,
-              fontWeight: 'bold'
-            }}>
+            <Text
+              style={{
+                color: gcodeAtivo ? theme.bg : theme.muted,
+                fontSize: 10,
+                fontWeight: 'bold',
+              }}
+            >
               {gcodeAtivo ? t('trigonometria.on') : t('trigonometria.off')}
             </Text>
           </TouchableOpacity>
@@ -642,18 +713,9 @@ export default function TrigonometriaScreen({ navigation }) {
             <TouchableOpacity
               key={item}
               onPress={() => setControle(item)}
-              style={[
-                s.btnTipo,
-                controle === item && s.btnTipoAtivo,
-                { marginTop: 8 }
-              ]}
+              style={[s.btnTipo, controle === item && s.btnTipoAtivo, { marginTop: 8 }]}
             >
-              <Text style={[
-                s.btnTipoText,
-                controle === item && s.btnTipoTextAtivo
-              ]}>
-                {item}
-              </Text>
+              <Text style={[s.btnTipoText, controle === item && s.btnTipoTextAtivo]}>{item}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>

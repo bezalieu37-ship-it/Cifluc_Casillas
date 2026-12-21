@@ -78,11 +78,7 @@ export function montarRelatorioSimples(titulo, itens = [], terminal = '') {
     return `${item.n}: ${item.v}`;
   });
 
-  return (
-    `${titulo}\n\n` +
-    `${linhas.join('\n')}\n\n` +
-    `${terminal || ''}`
-  );
+  return `${titulo}\n\n` + `${linhas.join('\n')}\n\n` + `${terminal || ''}`;
 }
 
 // Funções utilitárias duplicadas nos screens
@@ -138,7 +134,7 @@ export function simplificar(numerador, denominador) {
   const divisor = mdc(Math.abs(numerador), Math.abs(denominador));
   return {
     n: Math.round(numerador / divisor),
-    d: Math.round(denominador / divisor)
+    d: Math.round(denominador / divisor),
   };
 }
 

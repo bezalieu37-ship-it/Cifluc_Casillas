@@ -1,16 +1,8 @@
 import React, { useMemo, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet
-} from 'react-native';
+import { Text, View, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 
-import CasillasLayout, {
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -20,7 +12,7 @@ const ABAS = [
   { id: 'Roscas', labelKey: 'conversoes.tabThreads' },
   { id: 'Força/Pressão', labelKey: 'conversoes.tabForcePressure' },
   { id: 'Temperatura', labelKey: 'conversoes.tabTemperature' },
-  { id: 'Massa/Volume', labelKey: 'conversoes.tabMassVolume' }
+  { id: 'Massa/Volume', labelKey: 'conversoes.tabMassVolume' },
 ];
 
 export default function ConversoesScreen({ navigation }) {
@@ -29,7 +21,9 @@ export default function ConversoesScreen({ navigation }) {
   const s = getCasillasStyles(theme);
   const ls = getLocalStyles(theme);
   const [aba, setAba] = useState('Medidas');
-  const activeTabLabel = t(ABAS.find((item) => item.id === aba)?.labelKey || 'conversoes.tabMeasures');
+  const activeTabLabel = t(
+    ABAS.find((item) => item.id === aba)?.labelKey || 'conversoes.tabMeasures',
+  );
 
   const [mm, setMm] = useState('25.4');
   const [polegada, setPolegada] = useState('1');
@@ -113,16 +107,12 @@ export default function ConversoesScreen({ navigation }) {
     const metroParaMm = metroVal * 1000;
     const mmParaMetro = mmMetroVal / 1000;
 
-    const grausParaRad = grausVal * Math.PI / 180;
-    const radParaGraus = radVal * 180 / Math.PI;
+    const grausParaRad = (grausVal * Math.PI) / 180;
+    const radParaGraus = (radVal * 180) / Math.PI;
 
-    const rpmCalculado = d > 0
-      ? (vcVal * 1000) / (Math.PI * d)
-      : 0;
+    const rpmCalculado = d > 0 ? (vcVal * 1000) / (Math.PI * d) : 0;
 
-    const vcCalculado = d > 0
-      ? (Math.PI * d * rpmVal) / 1000
-      : 0;
+    const vcCalculado = d > 0 ? (Math.PI * d * rpmVal) / 1000 : 0;
 
     const avancoMesa = fzVal * dentesVal * rpmAvancoVal;
 
@@ -135,8 +125,8 @@ export default function ConversoesScreen({ navigation }) {
     const barParaPsi = barVal * 14.5038;
     const psiParaBar = psiVal / 14.5038;
 
-    const cParaF = (celsiusVal * 9 / 5) + 32;
-    const fParaC = (fahrenheitVal - 32) * 5 / 9;
+    const cParaF = (celsiusVal * 9) / 5 + 32;
+    const fParaC = ((fahrenheitVal - 32) * 5) / 9;
 
     const massaPorVolume = volumeVal * densidadeVal;
     const volumePorMassa = densidadeVal > 0 ? massaVal / densidadeVal : 0;
@@ -160,7 +150,7 @@ export default function ConversoesScreen({ navigation }) {
       cParaF,
       fParaC,
       massaPorVolume,
-      volumePorMassa
+      volumePorMassa,
     };
   }, [
     mm,
@@ -185,7 +175,7 @@ export default function ConversoesScreen({ navigation }) {
     fahrenheit,
     massa,
     volume,
-    densidade
+    densidade,
   ]);
 
   function montarRelatorio() {
@@ -251,7 +241,7 @@ export default function ConversoesScreen({ navigation }) {
       `${t('conversoes.volumeDensityMassReport')}: ${fmt(calc.massaPorVolume, 4)}`,
       `${t('conversoes.massDensityVolumeReport')}: ${fmt(calc.volumePorMassa, 4)}`,
       '',
-      t('conversoes.disclaimer')
+      t('conversoes.disclaimer'),
     ].join('\n');
   }
 
@@ -263,7 +253,7 @@ export default function ConversoesScreen({ navigation }) {
     `${t('conversoes.vcCalculatedReport')}: ${fmt(calc.vcCalculado, 3)} m/min`,
     `${t('conversoes.tpiToPitchReport')}: ${fmt(calc.passoPorTpi, 4)} mm`,
     `${t('conversoes.barToPsiReport')}: ${fmt(calc.barParaPsi, 4)} psi`,
-    t('conversoes.terminalStatus')
+    t('conversoes.terminalStatus'),
   ].join('\n');
 
   function InputCampo(label, value, setter, placeholder) {
@@ -549,18 +539,10 @@ export default function ConversoesScreen({ navigation }) {
           {ABAS.map((item) => (
             <TouchableOpacity
               key={item.id}
-              style={[
-                s.btnTipo,
-                aba === item.id && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, aba === item.id && s.btnTipoAtivo]}
               onPress={() => setAba(item.id)}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  aba === item.id && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, aba === item.id && s.btnTipoTextAtivo]}>
                 {t(item.labelKey)}
               </Text>
             </TouchableOpacity>
@@ -583,7 +565,7 @@ function getLocalStyles(theme) {
     optionWrap: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: 6
+      gap: 6,
     },
 
     resultadoBox: {
@@ -592,27 +574,27 @@ function getLocalStyles(theme) {
       borderColor: theme.border,
       borderRadius: 6,
       padding: 9,
-      marginBottom: 7
+      marginBottom: 7,
     },
 
     resultadoLabel: {
       color: theme.muted,
       fontSize: 10,
       fontWeight: 'bold',
-      marginBottom: 3
+      marginBottom: 3,
     },
 
     resultadoValue: {
       color: theme.green,
       fontSize: 14,
-      fontWeight: '900'
+      fontWeight: '900',
     },
 
     formula: {
       color: theme.muted,
       fontSize: 10,
       marginTop: 3,
-      lineHeight: 15
+      lineHeight: 15,
     },
 
     warn: {
@@ -621,20 +603,20 @@ function getLocalStyles(theme) {
       borderColor: theme.yellow,
       borderRadius: 8,
       padding: 12,
-      marginBottom: 10
+      marginBottom: 10,
     },
 
     warnTitle: {
       color: theme.yellow,
       fontSize: 12,
       fontWeight: '900',
-      marginBottom: 4
+      marginBottom: 4,
     },
 
     warnText: {
       color: theme.textSecondary,
       fontSize: 11,
-      lineHeight: 16
-    }
+      lineHeight: 16,
+    },
   });
 }

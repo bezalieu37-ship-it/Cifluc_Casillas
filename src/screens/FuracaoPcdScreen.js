@@ -1,17 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  TouchableOpacity,
-  ScrollView
-} from 'react-native';
+import { Text, View, TextInput, TouchableOpacity, ScrollView } from 'react-native';
 
-import CasillasLayout, {
-  casillasStyles as styles,
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -83,23 +74,22 @@ export default function FuracaoPcdScreen({ navigation }) {
         id: i + 1,
         ang: formatAng(anguloExibicao),
         x: formatCoord(x),
-        y: formatCoord(y)
+        y: formatCoord(y),
       });
     }
 
     const rpm = 1200;
-    const zSeguro = 5.000;
-    const zInicial = 2.000;
-    const zFinal = -15.000;
-    const retracao = 2.000;
-    const incremento = 3.000;
+    const zSeguro = 5.0;
+    const _zInicial = 2.0;
+    const zFinal = -15.0;
+    const retracao = 2.0;
+    const incremento = 3.0;
     const avanco = 150;
 
     let gcode = '';
 
     if (controleCnc === 'FANUC') {
-      gcode =
-`%
+      gcode = `%
 O0200 (FANUC - ${t('furacao.gcodeDrilling')})
 (PCD Ø${formatMM(d)} - ${n} ${t('furacao.gcodeHoles')})
 G21 G40 G90 G94
@@ -121,8 +111,7 @@ M30
     }
 
     if (controleCnc === 'SIEMENS') {
-      gcode =
-`; SIEMENS - ${t('furacao.gcodeDrilling')}
+      gcode = `; SIEMENS - ${t('furacao.gcodeDrilling')}
 ; PCD Ø${formatMM(d)} - ${n} ${t('furacao.gcodeHoles')}
 G21 G90 G94
 G17
@@ -145,8 +134,7 @@ M30`;
     }
 
     if (controleCnc === 'MITSUBISHI') {
-      gcode =
-`%
+      gcode = `%
 O0200 (MITSUBISHI - ${t('furacao.gcodeDrilling')})
 (PCD Ø${formatMM(d)} - ${n} ${t('furacao.gcodeHoles')})
 G21 G40 G90 G94
@@ -168,8 +156,7 @@ M30
     }
 
     if (controleCnc === 'HAAS') {
-      gcode =
-`%
+      gcode = `%
 O0200 (HAAS - ${t('furacao.gcodeDrilling')})
 (PCD Ø${formatMM(d)} - ${n} ${t('furacao.gcodeHoles')})
 G21 G40 G90 G94
@@ -191,8 +178,7 @@ M30
     }
 
     if (controleCnc === 'MACH3') {
-      gcode =
-`(MACH3 - ${t('furacao.gcodeDrilling')})
+      gcode = `(MACH3 - ${t('furacao.gcodeDrilling')})
 (PCD Ø${formatMM(d)} - ${n} ${t('furacao.gcodeHoles')})
 G21 G90 G94
 G17
@@ -217,15 +203,7 @@ M30`;
 
   useEffect(() => {
     calcularPCD();
-  }, [
-    pcdDiametro,
-    pcdFuros,
-    pcdAnguloIni,
-    pcdCentroX,
-    pcdCentroY,
-    controleCnc,
-    t
-  ]);
+  }, [pcdDiametro, pcdFuros, pcdAnguloIni, pcdCentroX, pcdCentroY, controleCnc, t]);
 
   const relatorio =
     `${t('furacao.reportTitle')}\n\n` +
@@ -236,9 +214,7 @@ M30`;
     `${t('furacao.centerX')}: ${formatCoord(pcdCentroX.replace(',', '.'))}\n` +
     `${t('furacao.centerY')}: ${formatCoord(pcdCentroY.replace(',', '.'))}\n` +
     `${t('furacao.chordalDist')}: ${pcdDistCordal} mm\n\n` +
-    pcdResultados
-      .map((furo) => `#${furo.id} | ${furo.ang}° | X${furo.x} | Y${furo.y}`)
-      .join('\n') +
+    pcdResultados.map((furo) => `#${furo.id} | ${furo.ang}° | X${furo.x} | Y${furo.y}`).join('\n') +
     `\n\n${pcdGcode}`;
 
   return (
@@ -247,7 +223,11 @@ M30`;
       activeRoute="FuracaoPcd"
       title={t('furacao.title')}
       subtitle={t('furacao.subtitle')}
-      terminalText={t('furacao.terminalText', { holes: pcdFuros, diameter: pcdDiametro, control: controleCnc })}
+      terminalText={t('furacao.terminalText', {
+        holes: pcdFuros,
+        diameter: pcdDiametro,
+        control: controleCnc,
+      })}
       shareText={relatorio}
     >
       <View style={s.card}>
@@ -340,7 +320,9 @@ M30`;
 
         <View style={s.linhaTabela}>
           <Text style={s.txtWhite}>{t('furacao.pcdRadius')}</Text>
-          <Text style={s.txtYellow}>{formatMM((parseFloat(pcdDiametro.replace(',', '.')) || 0) / 2)} mm</Text>
+          <Text style={s.txtYellow}>
+            {formatMM((parseFloat(pcdDiametro.replace(',', '.')) || 0) / 2)} mm
+          </Text>
         </View>
 
         <View style={s.linhaTabela}>
@@ -390,7 +372,9 @@ M30`;
       </View>
 
       <View style={s.card}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+        >
           <Text style={s.cardTitle}>{t('furacao.gcodeTitle')}</Text>
 
           <TouchableOpacity
@@ -401,22 +385,22 @@ M30`;
               borderColor: gcodeAtivo ? '#FFD400' : '#333',
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
-            <Text style={{
-              color: gcodeAtivo ? '#000' : '#777',
-              fontSize: 10,
-              fontWeight: 'bold'
-            }}>
+            <Text
+              style={{
+                color: gcodeAtivo ? '#000' : '#777',
+                fontSize: 10,
+                fontWeight: 'bold',
+              }}
+            >
               {gcodeAtivo ? t('furacao.on') : t('furacao.off')}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={s.txtGray}>
-          {t('furacao.machineType')}
-        </Text>
+        <Text style={s.txtGray}>{t('furacao.machineType')}</Text>
 
         <ScrollView
           horizontal
@@ -438,9 +422,7 @@ M30`;
 
         {gcodeAtivo && (
           <View style={s.terminal}>
-            <Text style={s.txtGcode}>
-              {pcdGcode}
-            </Text>
+            <Text style={s.txtGcode}>{pcdGcode}</Text>
           </View>
         )}
       </View>

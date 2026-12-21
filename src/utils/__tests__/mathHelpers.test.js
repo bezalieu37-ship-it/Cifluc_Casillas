@@ -1,16 +1,25 @@
 import {
-  PI, degToRad, radToDeg, arredondar,
-  calcularRPM, calcularVC, calcularAvancoMmMin, calcularAvancoFresa,
-  calcularDiametroPrimitivoEngrenagem, calcularDiametroExternoEngrenagem,
+  PI,
+  degToRad,
+  radToDeg,
+  arredondar,
+  calcularRPM,
+  calcularVC,
+  calcularAvancoMmMin,
+  calcularAvancoFresa,
+  calcularDiametroPrimitivoEngrenagem,
+  calcularDiametroExternoEngrenagem,
   calcularDentesPorDiametroExterno,
-  calcularHipotenusa, calcularAnguloPorCatetos,
-  calcularCoordenadaX, calcularCoordenadaY,
-  calcularRaioPolar, calcularAnguloPolar,
+  calcularHipotenusa,
+  calcularAnguloPorCatetos,
+  calcularCoordenadaX,
+  calcularCoordenadaY,
+  calcularRaioPolar,
+  calcularAnguloPolar,
   limitarValor,
 } from '../mathHelpers';
 
 describe('mathHelpers', () => {
-
   // ── Constantes e conversão de ângulos ─────────────────────
   describe('PI', () => {
     test('PI é o valor correto de pi', () => {

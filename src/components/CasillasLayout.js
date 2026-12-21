@@ -10,7 +10,7 @@ import {
   Alert,
   Share,
   Modal,
-  Image
+  Image,
 } from 'react-native';
 
 import * as Print from 'expo-print';
@@ -32,7 +32,7 @@ const ABAS = [
   { labelKey: 'modules.trigonometria.title', rota: 'Trigonometria' },
   { labelKey: 'modules.conversoes.title', rota: 'Conversoes' },
   { labelKey: 'modules.materiais.title', rota: 'Materiais' },
-  { labelKey: 'modules.recartilhas.title', rota: 'Recartilhas' }
+  { labelKey: 'modules.recartilhas.title', rota: 'Recartilhas' },
 ];
 
 const PALAVRAS_DESTAQUE = [
@@ -56,12 +56,44 @@ const PALAVRAS_DESTAQUE = [
   'Módulo',
   'Avanço',
   'Status',
-  'Result', 'Diameter', 'Pitch', 'Angle', 'Ratio', 'Clearance', 'Interference',
-  'Tolerance', 'Verification', 'Inspection', 'Center', 'Module', 'Feed',
-  'Resultado', 'Diámetro', 'Paso', 'Ángulo', 'Relación', 'Holgura',
-  'Tolerancia', 'Verificación', 'Inspección', 'Centro', 'Módulo', 'Avance',
-  'Résultat', 'Diamètre', 'Pas', 'Angle', 'Rapport', 'Jeu', 'Serrage',
-  'Tolérance', 'Vérification', 'Inspection', 'Centre', 'Module', 'Avance'
+  'Result',
+  'Diameter',
+  'Pitch',
+  'Angle',
+  'Ratio',
+  'Clearance',
+  'Interference',
+  'Tolerance',
+  'Verification',
+  'Inspection',
+  'Center',
+  'Module',
+  'Feed',
+  'Resultado',
+  'Diámetro',
+  'Paso',
+  'Ángulo',
+  'Relación',
+  'Holgura',
+  'Tolerancia',
+  'Verificación',
+  'Inspección',
+  'Centro',
+  'Módulo',
+  'Avance',
+  'Résultat',
+  'Diamètre',
+  'Pas',
+  'Angle',
+  'Rapport',
+  'Jeu',
+  'Serrage',
+  'Tolérance',
+  'Vérification',
+  'Inspection',
+  'Centre',
+  'Module',
+  'Avance',
 ];
 
 export default function CasillasLayout({
@@ -72,7 +104,7 @@ export default function CasillasLayout({
   children,
   terminalText,
   shareText,
-  contentScrollRef
+  contentScrollRef,
 }) {
   const { t } = useLanguage();
   const { theme } = useTheme();
@@ -81,7 +113,11 @@ export default function CasillasLayout({
   const terminalAnterior = useRef('');
 
   useEffect(() => {
-    if (terminalText && terminalText !== terminalAnterior.current && terminalText !== t('layout.terminalReady')) {
+    if (
+      terminalText &&
+      terminalText !== terminalAnterior.current &&
+      terminalText !== t('layout.terminalReady')
+    ) {
       terminalAnterior.current = terminalText;
       salvarHistorico({
         modulo: title || t('layout.fallbackModule'),
@@ -89,7 +125,7 @@ export default function CasillasLayout({
         resumo: (shareText || '').substring(0, 200),
         dados: [],
         terminal: terminalText,
-        relatorio: shareText || ''
+        relatorio: shareText || '',
       }).catch(() => {});
     }
   }, [terminalText, title, shareText, t]);
@@ -113,44 +149,42 @@ export default function CasillasLayout({
   }
 
   function montarHTMLPDF() {
-  const texto = montarRelatorioTexto();
+    const texto = montarRelatorioTexto();
 
-  const logoUri = Image.resolveAssetSource(
-  require('../../assets/icon.png')
-).uri;
+    const logoUri = Image.resolveAssetSource(require('../../assets/icon.png')).uri;
 
-  const linhas = texto
-    .split('\n')
-    .filter((linha) => linha.trim() !== '')
-    .map((linha) => {
-      const destaque = PALAVRAS_DESTAQUE.some((p) =>
-        linha.toLowerCase().includes(p.toLowerCase())
-      );
+    const linhas = texto
+      .split('\n')
+      .filter((linha) => linha.trim() !== '')
+      .map((linha) => {
+        const destaque = PALAVRAS_DESTAQUE.some((p) =>
+          linha.toLowerCase().includes(p.toLowerCase()),
+        );
 
-      const ehTitulo =
-        linha.includes('CIFLUC GEMINI CASILLAS') ||
-        linha.includes(t('layout.edition')) ||
-        linha.includes(`${t('layout.module')}:`) ||
-        linha.includes(t('layout.execution')) ||
-        linha.includes(t('layout.completeReport')) ||
-        linha.includes('G-CODE') ||
-        linha.includes('VERIFICAÇÃO') ||
-        linha.includes('INSPEÇÃO') ||
-        linha.includes('VERIFICATION') ||
-        linha.includes('INSPECTION') ||
-        linha.includes('VERIFICACIÓN') ||
-        linha.includes('INSPECCIÓN') ||
-        linha.includes('VÉRIFICATION');
+        const ehTitulo =
+          linha.includes('CIFLUC GEMINI CASILLAS') ||
+          linha.includes(t('layout.edition')) ||
+          linha.includes(`${t('layout.module')}:`) ||
+          linha.includes(t('layout.execution')) ||
+          linha.includes(t('layout.completeReport')) ||
+          linha.includes('G-CODE') ||
+          linha.includes('VERIFICAÇÃO') ||
+          linha.includes('INSPEÇÃO') ||
+          linha.includes('VERIFICATION') ||
+          linha.includes('INSPECTION') ||
+          linha.includes('VERIFICACIÓN') ||
+          linha.includes('INSPECCIÓN') ||
+          linha.includes('VÉRIFICATION');
 
-      return `
+        return `
         <div class="${ehTitulo ? 'linha tituloSecao' : destaque ? 'linha destaque' : 'linha'}">
           ${linha.trim()}
         </div>
       `;
-    })
-    .join('');
+      })
+      .join('');
 
-  return `
+    return `
     <html>
       <head>
         <meta charset="utf-8" />
@@ -347,12 +381,12 @@ export default function CasillasLayout({
       </body>
     </html>
   `;
-}
+  }
 
   async function handleCompartilhar() {
     try {
       await Share.share({
-        message: montarRelatorioTexto()
+        message: montarRelatorioTexto(),
       });
     } catch (error) {
       Alert.alert(t('common.error'), t('layout.shareError'));
@@ -369,7 +403,7 @@ export default function CasillasLayout({
 
       const arquivo = await Print.printToFileAsync({
         html,
-        base64: false
+        base64: false,
       });
 
       if (await Sharing.isAvailableAsync()) {
@@ -386,7 +420,16 @@ export default function CasillasLayout({
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar barStyle={theme.statusBar} />
 
-      <View style={{ paddingTop: Math.max(insets.top, 24) + 8, paddingBottom: 8, paddingHorizontal: 16, backgroundColor: theme.headerBg, borderBottomWidth: 1, borderBottomColor: theme.border }}>
+      <View
+        style={{
+          paddingTop: Math.max(insets.top, 24) + 8,
+          paddingBottom: 8,
+          paddingHorizontal: 16,
+          backgroundColor: theme.headerBg,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.border,
+        }}
+      >
         <Text style={{ color: theme.yellow, fontSize: 16, fontWeight: '900' }}>
           CIFLUC GEMINI CASILLAS
         </Text>
@@ -396,14 +439,16 @@ export default function CasillasLayout({
         </Text>
       </View>
 
-      <View style={{ backgroundColor: theme.navBg, borderBottomWidth: 1, borderColor: theme.border }}>
+      <View
+        style={{ backgroundColor: theme.navBg, borderBottomWidth: 1, borderColor: theme.border }}
+      >
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {ABAS.map((tab) => (
             <TouchableOpacity
               key={tab.rota}
               style={[
                 { paddingHorizontal: 14, paddingVertical: 10 },
-                activeRoute === tab.rota && { borderBottomWidth: 2, borderColor: theme.yellow }
+                activeRoute === tab.rota && { borderBottomWidth: 2, borderColor: theme.yellow },
               ]}
               onPress={() => {
                 if (activeRoute !== tab.rota) {
@@ -414,7 +459,7 @@ export default function CasillasLayout({
               <Text
                 style={[
                   { color: theme.navText, fontWeight: 'bold', fontSize: 12 },
-                  activeRoute === tab.rota && { color: theme.navTextActive }
+                  activeRoute === tab.rota && { color: theme.navTextActive },
                 ]}
               >
                 {t(tab.labelKey)}
@@ -432,8 +477,25 @@ export default function CasillasLayout({
       >
         {children}
 
-        <View style={{ backgroundColor: theme.terminalBg, borderRadius: 6, padding: 10, marginBottom: 10, borderWidth: 1, borderColor: theme.terminalBorder }}>
-          <Text style={{ color: '#00FF00', fontSize: 10, fontWeight: 'bold', marginBottom: 8, textTransform: 'uppercase' }}>
+        <View
+          style={{
+            backgroundColor: theme.terminalBg,
+            borderRadius: 6,
+            padding: 10,
+            marginBottom: 10,
+            borderWidth: 1,
+            borderColor: theme.terminalBorder,
+          }}
+        >
+          <Text
+            style={{
+              color: '#00FF00',
+              fontSize: 10,
+              fontWeight: 'bold',
+              marginBottom: 8,
+              textTransform: 'uppercase',
+            }}
+          >
             {t('layout.terminal')}
           </Text>
 
@@ -451,57 +513,151 @@ export default function CasillasLayout({
         </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', backgroundColor: theme.bottomBarBg, borderTopWidth: 1, borderTopColor: theme.borderLight, paddingHorizontal: 5, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8) }}>
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          flexDirection: 'row',
+          backgroundColor: theme.bottomBarBg,
+          borderTopWidth: 1,
+          borderTopColor: theme.borderLight,
+          paddingHorizontal: 5,
+          paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom, 8),
+        }}
+      >
         <TouchableOpacity
-          style={{ flex: 1, backgroundColor: theme.inputBg, borderWidth: 1, borderColor: theme.inputBorder, borderRadius: 6, paddingVertical: 8, marginHorizontal: 3, alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            flex: 1,
+            backgroundColor: theme.inputBg,
+            borderWidth: 1,
+            borderColor: theme.inputBorder,
+            borderRadius: 6,
+            paddingVertical: 8,
+            marginHorizontal: 3,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           onPress={() => navigation.navigate('Dashboard')}
         >
-          <Text style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}>{t('common.home')}</Text>
+          <Text
+            style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}
+          >
+            {t('common.home')}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={{ flex: 1, backgroundColor: theme.inputBg, borderWidth: 1, borderColor: theme.inputBorder, borderRadius: 6, paddingVertical: 8, marginHorizontal: 3, alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            flex: 1,
+            backgroundColor: theme.inputBg,
+            borderWidth: 1,
+            borderColor: theme.inputBorder,
+            borderRadius: 6,
+            paddingVertical: 8,
+            marginHorizontal: 3,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           onPress={handleVisualizar}
         >
-          <Text style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}>{t('layout.viewAll')}</Text>
+          <Text
+            style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}
+          >
+            {t('layout.viewAll')}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={{ flex: 1, backgroundColor: theme.inputBg, borderWidth: 1, borderColor: theme.inputBorder, borderRadius: 6, paddingVertical: 8, marginHorizontal: 3, alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            flex: 1,
+            backgroundColor: theme.inputBg,
+            borderWidth: 1,
+            borderColor: theme.inputBorder,
+            borderRadius: 6,
+            paddingVertical: 8,
+            marginHorizontal: 3,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           onPress={handleCompartilhar}
         >
-          <Text style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}>{t('layout.shareBtn')}</Text>
+          <Text
+            style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}
+          >
+            {t('layout.shareBtn')}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={{ flex: 1, backgroundColor: theme.inputBg, borderWidth: 1, borderColor: theme.inputBorder, borderRadius: 6, paddingVertical: 8, marginHorizontal: 3, alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            flex: 1,
+            backgroundColor: theme.inputBg,
+            borderWidth: 1,
+            borderColor: theme.inputBorder,
+            borderRadius: 6,
+            paddingVertical: 8,
+            marginHorizontal: 3,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           onPress={handlePDF}
         >
-          <Text style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}>{t('layout.pdfButton')}</Text>
+          <Text
+            style={{ color: theme.yellow, fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}
+          >
+            {t('layout.pdfButton')}
+          </Text>
         </TouchableOpacity>
       </View>
 
       <Modal visible={modalVisivel} animationType="slide">
-        <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: Math.max(insets.top, 24) + 8, paddingHorizontal: 12 }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: theme.bg,
+            paddingTop: Math.max(insets.top, 24) + 8,
+            paddingHorizontal: 12,
+          }}
+        >
           <Text style={{ color: theme.yellow, fontSize: 16, fontWeight: '900', marginBottom: 10 }}>
             {t('layout.completeReport')}
           </Text>
 
           <ScrollView
-            style={{ flex: 1, backgroundColor: theme.terminalBg, borderWidth: 1, borderColor: theme.terminalBorder, borderRadius: 6, padding: 10 }}
+            style={{
+              flex: 1,
+              backgroundColor: theme.terminalBg,
+              borderWidth: 1,
+              borderColor: theme.terminalBorder,
+              borderRadius: 6,
+              padding: 10,
+            }}
             contentContainerStyle={{ paddingBottom: 110 }}
           >
-            <Text style={{ color: '#00FF00', fontFamily: 'monospace', fontSize: 11, lineHeight: 17 }}>
+            <Text
+              style={{ color: '#00FF00', fontFamily: 'monospace', fontSize: 11, lineHeight: 17 }}
+            >
               {montarRelatorioTexto()}
             </Text>
           </ScrollView>
 
           <View style={{ backgroundColor: theme.bg, paddingTop: 8, paddingBottom: 12 }}>
             <TouchableOpacity
-              style={{ backgroundColor: theme.yellow, padding: 12, borderRadius: 4, alignItems: 'center', marginVertical: 12 }}
+              style={{
+                backgroundColor: theme.yellow,
+                padding: 12,
+                borderRadius: 4,
+                alignItems: 'center',
+                marginVertical: 12,
+              }}
               onPress={() => setModalVisivel(false)}
             >
-              <Text style={{ color: '#000', fontWeight: 'bold', fontSize: 12 }}>{t('common.close')}</Text>
+              <Text style={{ color: '#000', fontWeight: 'bold', fontSize: 12 }}>
+                {t('common.close')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -517,7 +673,7 @@ export const casillasStyles = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#161616'
+    borderColor: '#161616',
   },
 
   cardTitle: {
@@ -525,23 +681,23 @@ export const casillasStyles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
     marginBottom: 8,
-    textTransform: 'uppercase'
+    textTransform: 'uppercase',
   },
 
   gridInputs: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 8
+    marginTop: 8,
   },
 
   boxInputHalf: {
-    width: '48%'
+    width: '48%',
   },
 
   labelInput: {
     color: '#777',
     fontSize: 10,
-    marginBottom: 2
+    marginBottom: 2,
   },
 
   input: {
@@ -551,7 +707,7 @@ export const casillasStyles = StyleSheet.create({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: '#222',
-    fontSize: 12
+    fontSize: 12,
   },
 
   inputDisplay: {
@@ -562,7 +718,7 @@ export const casillasStyles = StyleSheet.create({
     borderColor: '#3a3200',
     minHeight: 38,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
 
   linhaTabela: {
@@ -571,28 +727,28 @@ export const casillasStyles = StyleSheet.create({
     paddingVertical: 6,
     borderBottomWidth: 1,
     borderColor: '#111',
-    gap: 8
+    gap: 8,
   },
 
   txtWhite: {
     color: '#FFF',
-    fontSize: 12
+    fontSize: 12,
   },
 
   txtGray: {
     color: '#888',
-    fontSize: 12
+    fontSize: 12,
   },
 
   txtYellow: {
     color: '#FFD400',
     fontWeight: 'bold',
-    fontSize: 12
+    fontSize: 12,
   },
 
   txtMuted: {
     color: '#888',
-    fontSize: 12
+    fontSize: 12,
   },
 
   terminal: {
@@ -601,13 +757,13 @@ export const casillasStyles = StyleSheet.create({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: '#111',
-    marginTop: 4
+    marginTop: 4,
   },
 
   txtGcode: {
     color: '#00FF00',
     fontFamily: 'monospace',
-    fontSize: 11
+    fontSize: 11,
   },
 
   btnTipo: {
@@ -617,23 +773,23 @@ export const casillasStyles = StyleSheet.create({
     marginRight: 4,
     borderRadius: 3,
     borderWidth: 1,
-    borderColor: '#222'
+    borderColor: '#222',
   },
 
   btnTipoAtivo: {
     backgroundColor: '#FFD400',
-    borderColor: '#FFD400'
+    borderColor: '#FFD400',
   },
 
   btnTipoText: {
     color: '#666',
     fontSize: 10,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
 
   btnTipoTextAtivo: {
-    color: '#000'
-  }
+    color: '#000',
+  },
 });
 
 export function getCasillasStyles(theme) {
@@ -644,27 +800,27 @@ export function getCasillasStyles(theme) {
       padding: 10,
       marginBottom: 10,
       borderWidth: 1,
-      borderColor: theme.cardBorder
+      borderColor: theme.cardBorder,
     },
     cardTitle: {
       color: theme.yellow,
       fontSize: 10,
       fontWeight: 'bold',
       marginBottom: 8,
-      textTransform: 'uppercase'
+      textTransform: 'uppercase',
     },
     gridInputs: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginTop: 8
+      marginTop: 8,
     },
     boxInputHalf: {
-      width: '48%'
+      width: '48%',
     },
     labelInput: {
       color: theme.muted,
       fontSize: 10,
-      marginBottom: 2
+      marginBottom: 2,
     },
     input: {
       backgroundColor: theme.inputBg,
@@ -673,7 +829,7 @@ export function getCasillasStyles(theme) {
       borderRadius: 4,
       borderWidth: 1,
       borderColor: theme.inputBorder,
-      fontSize: 12
+      fontSize: 12,
     },
     inputDisplay: {
       backgroundColor: theme.yellowDim,
@@ -683,7 +839,7 @@ export function getCasillasStyles(theme) {
       borderColor: theme.yellow,
       minHeight: 38,
       justifyContent: 'center',
-      alignItems: 'center'
+      alignItems: 'center',
     },
     linhaTabela: {
       flexDirection: 'row',
@@ -691,24 +847,24 @@ export function getCasillasStyles(theme) {
       paddingVertical: 6,
       borderBottomWidth: 1,
       borderColor: theme.divider,
-      gap: 8
+      gap: 8,
     },
     txtWhite: {
       color: theme.textSecondary,
-      fontSize: 12
+      fontSize: 12,
     },
     txtGray: {
       color: theme.muted,
-      fontSize: 12
+      fontSize: 12,
     },
     txtYellow: {
       color: theme.yellow,
       fontWeight: 'bold',
-      fontSize: 12
+      fontSize: 12,
     },
     txtMuted: {
       color: theme.muted,
-      fontSize: 12
+      fontSize: 12,
     },
     terminal: {
       backgroundColor: theme.terminalBg,
@@ -716,12 +872,12 @@ export function getCasillasStyles(theme) {
       borderRadius: 4,
       borderWidth: 1,
       borderColor: theme.terminalBorder,
-      marginTop: 4
+      marginTop: 4,
     },
     txtGcode: {
       color: '#00FF00',
       fontFamily: 'monospace',
-      fontSize: 11
+      fontSize: 11,
     },
     btnTipo: {
       paddingHorizontal: 10,
@@ -730,19 +886,19 @@ export function getCasillasStyles(theme) {
       marginRight: 4,
       borderRadius: 3,
       borderWidth: 1,
-      borderColor: theme.inputBorder
+      borderColor: theme.inputBorder,
     },
     btnTipoAtivo: {
       backgroundColor: theme.yellow,
-      borderColor: theme.yellow
+      borderColor: theme.yellow,
     },
     btnTipoText: {
       color: theme.muted,
       fontSize: 10,
-      fontWeight: 'bold'
+      fontWeight: 'bold',
     },
     btnTipoTextAtivo: {
-      color: theme.bg === '#000000' ? '#000' : '#FFF'
+      color: theme.bg === '#000000' ? '#000' : '#FFF',
     },
     dropdownHeader: {
       flexDirection: 'row',
@@ -752,115 +908,115 @@ export function getCasillasStyles(theme) {
       padding: 8,
       borderRadius: 4,
       borderWidth: 1,
-      borderColor: theme.inputBorder
+      borderColor: theme.inputBorder,
     },
     dropdownContainer: {
       backgroundColor: theme.inputBg,
       borderWidth: 1,
       borderColor: theme.inputBorder,
       borderRadius: 4,
-      marginTop: 4
+      marginTop: 4,
     },
     dropdownItem: {
       paddingVertical: 8,
       paddingHorizontal: 10,
       borderBottomWidth: 1,
-      borderBottomColor: theme.divider
+      borderBottomColor: theme.divider,
     },
     grid2: {
       flexDirection: 'row',
       gap: 8,
-      marginTop: 8
+      marginTop: 8,
     },
     col2: {
-      flex: 1
+      flex: 1,
     },
     sectionTitle: {
       color: theme.yellow,
       fontSize: 11,
       fontWeight: 'bold',
       marginTop: 10,
-      marginBottom: 4
+      marginBottom: 4,
     },
     btnCalcular: {
       backgroundColor: theme.yellow,
       paddingVertical: 10,
       borderRadius: 4,
       alignItems: 'center',
-      marginTop: 10
+      marginTop: 10,
     },
     btnCalcularText: {
       color: theme.bg === '#000000' ? '#000' : '#FFF',
       fontWeight: 'bold',
-      fontSize: 12
+      fontSize: 12,
     },
     separator: {
       height: 1,
       backgroundColor: theme.divider,
-      marginVertical: 8
-    }
+      marginVertical: 8,
+    },
   });
 }
 
-const styles = StyleSheet.create({
+const _styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000'
+    backgroundColor: '#000',
   },
 
   header: {
     paddingTop: 45,
     paddingBottom: 8,
     paddingHorizontal: 16,
-    backgroundColor: '#000'
+    backgroundColor: '#000',
   },
 
   headerTitle: {
     color: '#FFD400',
     fontSize: 16,
-    fontWeight: '900'
+    fontWeight: '900',
   },
 
   headerSubtitle: {
     color: '#666',
     fontSize: 10,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
 
   navBar: {
     backgroundColor: '#050505',
     borderBottomWidth: 1,
-    borderColor: '#111'
+    borderColor: '#111',
   },
 
   navTab: {
     paddingHorizontal: 14,
-    paddingVertical: 10
+    paddingVertical: 10,
   },
 
   navTabAtiva: {
     borderBottomWidth: 2,
-    borderColor: '#FFD400'
+    borderColor: '#FFD400',
   },
 
   navText: {
     color: '#444',
     fontWeight: 'bold',
-    fontSize: 12
+    fontSize: 12,
   },
 
   navTextAtivo: {
-    color: '#FFD400'
+    color: '#FFD400',
   },
 
   content: {
     flex: 1,
     paddingHorizontal: 8,
-    paddingTop: 8
+    paddingTop: 8,
   },
 
   contentContainer: {
-    paddingBottom: 125
+    paddingBottom: 125,
   },
 
   card: {
@@ -869,7 +1025,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#161616'
+    borderColor: '#161616',
   },
 
   cardTitle: {
@@ -877,19 +1033,19 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
     marginBottom: 8,
-    textTransform: 'uppercase'
+    textTransform: 'uppercase',
   },
 
   terminalCard: {
     backgroundColor: '#050505',
-    borderColor: '#222'
+    borderColor: '#222',
   },
 
   txtConsole: {
     color: '#00FF00',
     fontFamily: 'monospace',
     fontSize: 11,
-    marginTop: 4
+    marginTop: 4,
   },
 
   bottomBar: {
@@ -903,7 +1059,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#333',
     paddingHorizontal: 5,
     paddingTop: 6,
-    paddingBottom: 8
+    paddingBottom: 8,
   },
 
   bottomButton: {
@@ -915,28 +1071,28 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     marginHorizontal: 3,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
 
   bottomButtonText: {
     color: '#FFD400',
     fontSize: 10,
     fontWeight: 'bold',
-    textAlign: 'center'
+    textAlign: 'center',
   },
 
   modalContainer: {
     flex: 1,
     backgroundColor: '#000',
     paddingTop: 45,
-    paddingHorizontal: 12
+    paddingHorizontal: 12,
   },
 
   modalTitle: {
     color: '#FFD400',
     fontSize: 16,
     fontWeight: '900',
-    marginBottom: 10
+    marginBottom: 10,
   },
 
   modalContent: {
@@ -945,20 +1101,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#222',
     borderRadius: 6,
-    padding: 10
+    padding: 10,
   },
 
   modalText: {
     color: '#00FF00',
     fontFamily: 'monospace',
     fontSize: 11,
-    lineHeight: 17
+    lineHeight: 17,
   },
 
   modalFooter: {
     backgroundColor: '#000',
     paddingTop: 8,
-    paddingBottom: 12
+    paddingBottom: 12,
   },
 
   modalButton: {
@@ -966,12 +1122,12 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 4,
     alignItems: 'center',
-    marginVertical: 12
+    marginVertical: 12,
   },
 
   modalButtonText: {
     color: '#000',
     fontWeight: 'bold',
-    fontSize: 12
-  }
+    fontSize: 12,
+  },
 });

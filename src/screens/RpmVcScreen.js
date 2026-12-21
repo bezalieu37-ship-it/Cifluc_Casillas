@@ -1,34 +1,19 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  TouchableOpacity
-} from 'react-native';
+import { Text, View, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 
-import CasillasLayout, {
-  casillasStyles as styles,
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 
-const MODOS = [
-  'Torneamento',
-  'Fresamento',
-  'Furação',
-  'Avanço',
-  'Tempo'
-];
+const MODOS = ['Torneamento', 'Fresamento', 'Furação', 'Avanço', 'Tempo'];
 
 const MODO_LABEL_KEYS = {
   Torneamento: 'rpmVc.modeTurning',
   Fresamento: 'rpmVc.modeMilling',
   Furação: 'rpmVc.modeDrilling',
   Avanço: 'rpmVc.modeFeed',
-  Tempo: 'rpmVc.modeTime'
+  Tempo: 'rpmVc.modeTime',
 };
 
 const CONTROLES_CNC = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
@@ -36,9 +21,9 @@ const CONTROLES_CNC = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
 const MATERIAIS = {
   'Aço carbono': { vc: 120, fz: 0.08, fTorno: 0.25 },
   'Aço inox': { vc: 70, fz: 0.05, fTorno: 0.15 },
-  'Alumínio': { vc: 250, fz: 0.12, fTorno: 0.35 },
-  'Latão': { vc: 180, fz: 0.10, fTorno: 0.30 },
-  'Ferro fundido': { vc: 90, fz: 0.07, fTorno: 0.20 }
+  Alumínio: { vc: 250, fz: 0.12, fTorno: 0.35 },
+  Latão: { vc: 180, fz: 0.1, fTorno: 0.3 },
+  'Ferro fundido': { vc: 90, fz: 0.07, fTorno: 0.2 },
 };
 
 const MATERIAL_LABEL_KEYS = {
@@ -46,7 +31,7 @@ const MATERIAL_LABEL_KEYS = {
   'Aço inox': 'rpmVc.materialStainless',
   Alumínio: 'rpmVc.materialAluminum',
   Latão: 'rpmVc.materialBrass',
-  'Ferro fundido': 'rpmVc.materialCastIron'
+  'Ferro fundido': 'rpmVc.materialCastIron',
 };
 
 export default function RpmVcScreen({ navigation }) {
@@ -101,84 +86,74 @@ export default function RpmVcScreen({ navigation }) {
     return valor.toFixed(3);
   }
 
- function selecionarMaterial(nome) {
-  const dados = MATERIAIS[nome];
+  function selecionarMaterial(nome) {
+    const dados = MATERIAIS[nome];
 
-  setMaterial(nome);
-  setVc(formatMM(dados.vc));
-  setFz(formatMM(dados.fz));
-  setCampoEditado('vc');
+    setMaterial(nome);
+    setVc(formatMM(dados.vc));
+    setFz(formatMM(dados.fz));
+    setCampoEditado('vc');
 
-  const rpmCalculado = (1000 * dados.vc) / (Math.PI * num(diametro));
+    const rpmCalculado = (1000 * dados.vc) / (Math.PI * num(diametro));
 
-  if (modo === 'Torneamento') {
-  const vfTorno = dados.fTorno * rpmCalculado;
+    if (modo === 'Torneamento') {
+      const vfTorno = dados.fTorno * rpmCalculado;
 
-  setAvancoMmMin(formatRPM(vfTorno));
-}
+      setAvancoMmMin(formatRPM(vfTorno));
+    }
 
-if (modo === 'Fresamento' || modo === 'Avanço') {
-  const dentesAtual = parseInt(dentes) || 4;
-  const avancoCalculado = dados.fz * dentesAtual * rpmCalculado;
+    if (modo === 'Fresamento' || modo === 'Avanço') {
+      const dentesAtual = parseInt(dentes) || 4;
+      const avancoCalculado = dados.fz * dentesAtual * rpmCalculado;
 
-  setFz(formatMM(dados.fz));
-  setAvancoMmMin(formatRPM(avancoCalculado));
-}
+      setFz(formatMM(dados.fz));
+      setAvancoMmMin(formatRPM(avancoCalculado));
+    }
 
-if (modo === 'Furação') {
-  const furoFz = dados.fz * 0.6;
-  const dentesFuro = 2;
+    if (modo === 'Furação') {
+      const furoFz = dados.fz * 0.6;
+      const dentesFuro = 2;
 
-  const avancoCalculado =
-    furoFz * dentesFuro * rpmCalculado;
+      const avancoCalculado = furoFz * dentesFuro * rpmCalculado;
 
-  setFz(formatMM(furoFz));
-  setDentes('2');
-  setAvancoMmMin(formatRPM(avancoCalculado));
-}
-}
-function trocarModo(novoModo) {
-  const dados = MATERIAIS[material];
-  const rpmCalculado = (1000 * dados.vc) / (Math.PI * num(diametro));
+      setFz(formatMM(furoFz));
+      setDentes('2');
+      setAvancoMmMin(formatRPM(avancoCalculado));
+    }
+  }
+  function trocarModo(novoModo) {
+    const dados = MATERIAIS[material];
+    const rpmCalculado = (1000 * dados.vc) / (Math.PI * num(diametro));
 
-  setModo(novoModo);
-  setCampoEditado('vc');
+    setModo(novoModo);
+    setCampoEditado('vc');
 
-  if (novoModo === 'Torneamento') {
-  const vfTorno = dados.fTorno * rpmCalculado;
+    if (novoModo === 'Torneamento') {
+      const vfTorno = dados.fTorno * rpmCalculado;
 
-  setAvancoMmMin(formatRPM(vfTorno));
-}
+      setAvancoMmMin(formatRPM(vfTorno));
+    }
 
-if (novoModo === 'Fresamento' || novoModo === 'Avanço') {
-  const dentesAtual = parseInt(dentes) || 4;
-  const avancoCalculado = dados.fz * dentesAtual * rpmCalculado;
+    if (novoModo === 'Fresamento' || novoModo === 'Avanço') {
+      const dentesAtual = parseInt(dentes) || 4;
+      const avancoCalculado = dados.fz * dentesAtual * rpmCalculado;
 
-  setFz(formatMM(dados.fz));
-  setAvancoMmMin(formatRPM(avancoCalculado));
-}
+      setFz(formatMM(dados.fz));
+      setAvancoMmMin(formatRPM(avancoCalculado));
+    }
 
-if (novoModo === 'Furação') {
-  const furoFz = dados.fz * 0.6;
-  const dentesFuro = 2;
+    if (novoModo === 'Furação') {
+      const furoFz = dados.fz * 0.6;
+      const dentesFuro = 2;
 
-  const avancoCalculado =
-    furoFz * dentesFuro * rpmCalculado;
+      const avancoCalculado = furoFz * dentesFuro * rpmCalculado;
 
-  setFz(formatMM(furoFz));
-  setDentes('2');
-  setAvancoMmMin(formatRPM(avancoCalculado));
-}
-}
-  function gerarGcode({
-    maquina,
-    rotacao,
-    d,
-    comp,
-    prof,
-    avanco,
-    avancoPorVolta
-  }) {
+      setFz(formatMM(furoFz));
+      setDentes('2');
+      setAvancoMmMin(formatRPM(avancoCalculado));
+    }
+  }
+  function gerarGcode({ maquina, rotacao, d, comp, prof, avanco, avancoPorVolta }) {
     let codigo = '';
 
     const rpmInt = formatRPM(rotacao);
@@ -191,8 +166,7 @@ if (novoModo === 'Furação') {
     const compFinal = formatCoord(comp);
 
     if (controleCnc === 'FANUC') {
-      codigo =
-`%
+      codigo = `%
 O0400 (FANUC - RPM / VC - ${modeLabel(modo).toUpperCase()})
 ( ${t('rpmVc.gcodeMaterial')}: ${materialLabel(material).toUpperCase()} )
 ( ${t('rpmVc.gcodeMachine')}: ${maquina.toUpperCase()} )
@@ -200,16 +174,14 @@ G21 G40 G90 G94
 `;
 
       if (modo === 'Torneamento') {
-        codigo +=
-`G97 S${rpmInt} M03
+        codigo += `G97 S${rpmInt} M03
 G00 X${xInicial} Z${zInicial}
 G01 Z-${compFinal} F${feedVolta}
 M05
 M30
 %`;
       } else if (modo === 'Furação') {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G83 Z${zFinal} R2.000 Q3.000 F${feedMin}
@@ -218,8 +190,7 @@ M05
 M30
 %`;
       } else {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G01 Z${zFinal} F${feedMin}
@@ -231,25 +202,22 @@ M30
       }
     }
 
-        if (controleCnc === 'SIEMENS') {
-      codigo =
-`; SIEMENS - RPM / VC - ${modeLabel(modo).toUpperCase()}
+    if (controleCnc === 'SIEMENS') {
+      codigo = `; SIEMENS - RPM / VC - ${modeLabel(modo).toUpperCase()}
 ; ${t('rpmVc.gcodeMaterial')}: ${materialLabel(material).toUpperCase()}
 ; ${t('rpmVc.gcodeMachine')}: ${maquina.toUpperCase()}
 G21 G90 G94
 `;
 
       if (modo === 'Torneamento') {
-        codigo +=
-`G95
+        codigo += `G95
 S${rpmInt} M3
 G0 X${xInicial} Z${zInicial}
 G1 Z-${compFinal} F${feedVolta}
 M5
 M30`;
       } else if (modo === 'Furação') {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M3
 G0 X0.000 Y0.000 Z${zSeguro}
 ; ${t('rpmVc.gcodeCycleCheck')}
@@ -258,8 +226,7 @@ G0 X0.000 Y0.000 Z${zSeguro}
 M5
 M30`;
       } else {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M3
 G0 X0.000 Y0.000 Z${zSeguro}
 G1 Z${zFinal} F${feedMin}
@@ -271,8 +238,7 @@ M30`;
     }
 
     if (controleCnc === 'MITSUBISHI') {
-      codigo =
-`%
+      codigo = `%
 O0400 (MITSUBISHI - RPM / VC - ${modeLabel(modo).toUpperCase()})
 ( ${t('rpmVc.gcodeMaterial')}: ${materialLabel(material).toUpperCase()} )
 ( ${t('rpmVc.gcodeMachine')}: ${maquina.toUpperCase()} )
@@ -280,16 +246,14 @@ G21 G40 G90 G94
 `;
 
       if (modo === 'Torneamento') {
-        codigo +=
-`G97 S${rpmInt} M03
+        codigo += `G97 S${rpmInt} M03
 G00 X${xInicial} Z${zInicial}
 G01 Z-${compFinal} F${feedVolta}
 M05
 M30
 %`;
       } else if (modo === 'Furação') {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G83 Z${zFinal} R2.000 Q3.000 F${feedMin}
@@ -298,8 +262,7 @@ M05
 M30
 %`;
       } else {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G01 Z${zFinal} F${feedMin}
@@ -312,8 +275,7 @@ M30
     }
 
     if (controleCnc === 'HAAS') {
-      codigo =
-`%
+      codigo = `%
 O0400 (HAAS - RPM / VC - ${modeLabel(modo).toUpperCase()})
 ( ${t('rpmVc.gcodeMaterial')}: ${materialLabel(material).toUpperCase()} )
 ( ${t('rpmVc.gcodeMachine')}: ${maquina.toUpperCase()} )
@@ -321,16 +283,14 @@ G21 G40 G90 G94
 `;
 
       if (modo === 'Torneamento') {
-        codigo +=
-`G97 S${rpmInt} M03
+        codigo += `G97 S${rpmInt} M03
 G00 X${xInicial} Z${zInicial}
 G01 Z-${compFinal} F${feedVolta}
 M05
 M30
 %`;
       } else if (modo === 'Furação') {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G83 Z${zFinal} R2.000 Q3.000 F${feedMin}
@@ -339,8 +299,7 @@ M05
 M30
 %`;
       } else {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G01 Z${zFinal} F${feedMin}
@@ -353,24 +312,21 @@ M30
     }
 
     if (controleCnc === 'MACH3') {
-      codigo =
-`(MACH3 - RPM / VC - ${modeLabel(modo).toUpperCase()})
+      codigo = `(MACH3 - RPM / VC - ${modeLabel(modo).toUpperCase()})
 ( ${t('rpmVc.gcodeMaterial')}: ${materialLabel(material).toUpperCase()} )
 ( ${t('rpmVc.gcodeMachine')}: ${maquina.toUpperCase()} )
 G21 G90 G94
 `;
 
       if (modo === 'Torneamento') {
-        codigo +=
-`G95
+        codigo += `G95
 S${rpmInt} M03
 G00 X${xInicial} Z${zInicial}
 G01 Z-${compFinal} F${feedVolta}
 M05
 M30`;
       } else if (modo === 'Furação') {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G81 Z${zFinal} R2.000 F${feedMin}
@@ -378,8 +334,7 @@ G80
 M05
 M30`;
       } else {
-        codigo +=
-`G17
+        codigo += `G17
 S${rpmInt} M03
 G00 X0.000 Y0.000 Z${zSeguro}
 G01 Z${zFinal} F${feedMin}
@@ -390,7 +345,7 @@ M30`;
       }
     }
 
-       return codigo;
+    return codigo;
   }
 
   function calcular() {
@@ -413,7 +368,7 @@ M30`;
 
     if (campoEditado === 'vc') {
       rotacao = (1000 * velocidadeCorte) / (Math.PI * d);
-setRpm(formatRPM(rotacao));
+      setRpm(formatRPM(rotacao));
     }
 
     if (campoEditado === 'rpm') {
@@ -441,14 +396,17 @@ setRpm(formatRPM(rotacao));
       { n: t('rpmVc.diameter'), v: `${formatMM(d)} mm` },
       { n: t('rpmVc.cuttingSpeed'), v: `${formatMM(velocidadeCorte)} m/min` },
       { n: t('rpmVc.calculatedRotation'), v: `${formatRPM(rotacao)} rpm` },
-      { n: t('rpmVc.suggestedRpmLimit'), v: `${formatRPM(rpmLimiteSeguro)} rpm` }
+      { n: t('rpmVc.suggestedRpmLimit'), v: `${formatRPM(rpmLimiteSeguro)} rpm` },
     ];
 
     if (modo === 'Fresamento' || modo === 'Furação' || modo === 'Avanço') {
       lista.push(
-        { n: t('rpmVc.feedPerTooth'), v: `${formatMM(avancoDente)} ${t('conversoes.mmPerToothUnit')}` },
+        {
+          n: t('rpmVc.feedPerTooth'),
+          v: `${formatMM(avancoDente)} ${t('conversoes.mmPerToothUnit')}`,
+        },
         { n: t('rpmVc.numberCuts'), v: `${z}` },
-        { n: t('rpmVc.calculatedFeed'), v: `${formatRPM(avanco)} mm/min` }
+        { n: t('rpmVc.calculatedFeed'), v: `${formatRPM(avanco)} mm/min` },
       );
     }
 
@@ -456,7 +414,7 @@ setRpm(formatRPM(rotacao));
       lista.push(
         { n: t('rpmVc.machinedLength'), v: `${formatMM(comp)} mm` },
         { n: t('rpmVc.usedFeed'), v: `${formatRPM(avanco)} mm/min` },
-        { n: t('rpmVc.estimatedTime'), v: `${formatMM(tempoMin)} min` }
+        { n: t('rpmVc.estimatedTime'), v: `${formatMM(tempoMin)} min` },
       );
     }
 
@@ -464,7 +422,7 @@ setRpm(formatRPM(rotacao));
       lista.push(
         { n: t('rpmVc.informedLinearFeed'), v: `${formatRPM(avanco)} mm/min` },
         { n: t('rpmVc.feedPerRevLabel'), v: `${formatAvanco(avancoPorVolta)} mm/rev` },
-        { n: t('rpmVc.cuttingDepth'), v: `${formatMM(prof)} mm` }
+        { n: t('rpmVc.cuttingDepth'), v: `${formatMM(prof)} mm` },
       );
     }
 
@@ -489,13 +447,13 @@ setRpm(formatRPM(rotacao));
       comp,
       prof,
       avanco,
-      avancoPorVolta
+      avancoPorVolta,
     });
 
     setResultados(lista);
     setGcode(codigo);
   }
-    useEffect(() => {
+  useEffect(() => {
     calcular();
   }, [
     modo,
@@ -510,7 +468,7 @@ setRpm(formatRPM(rotacao));
     profundidade,
     campoEditado,
     controleCnc,
-    t
+    t,
   ]);
 
   const terminalText =
@@ -545,17 +503,9 @@ setRpm(formatRPM(rotacao));
             <TouchableOpacity
               key={item}
               onPress={() => trocarModo(item)}
-              style={[
-                s.btnTipo,
-                modo === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, modo === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  modo === item && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, modo === item && s.btnTipoTextAtivo]}>
                 {modeLabel(item)}
               </Text>
             </TouchableOpacity>
@@ -571,17 +521,9 @@ setRpm(formatRPM(rotacao));
             <TouchableOpacity
               key={item}
               onPress={() => selecionarMaterial(item)}
-              style={[
-                s.btnTipo,
-                material === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, material === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  material === item && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, material === item && s.btnTipoTextAtivo]}>
                 {materialLabel(item)}
               </Text>
             </TouchableOpacity>
@@ -624,15 +566,13 @@ setRpm(formatRPM(rotacao));
               style={s.input}
               value={rpm}
               onChangeText={setRpm}
-editable={false}
+              editable={false}
               keyboardType="numeric"
             />
           </View>
 
           <View style={s.boxInputHalf}>
-            <Text style={s.labelInput}>
-              {t('rpmVc.feedMmMin')}
-            </Text>
+            <Text style={s.labelInput}>{t('rpmVc.feedMmMin')}</Text>
             <TextInput
               style={s.input}
               value={avancoMmMin}
@@ -646,12 +586,7 @@ editable={false}
           <View style={s.gridInputs}>
             <View style={s.boxInputHalf}>
               <Text style={s.labelInput}>{t('rpmVc.feedPerTooth')}</Text>
-              <TextInput
-                style={s.input}
-                value={fz}
-                onChangeText={setFz}
-                keyboardType="numeric"
-              />
+              <TextInput style={s.input} value={fz} onChangeText={setFz} keyboardType="numeric" />
             </View>
 
             <View style={s.boxInputHalf}>
@@ -702,7 +637,7 @@ editable={false}
               paddingVertical: 8,
               borderBottomWidth: 1,
               borderColor: '#111',
-              gap: 10
+              gap: 10,
             }}
           >
             <Text
@@ -710,8 +645,8 @@ editable={false}
                 s.txtWhite,
                 {
                   flex: 1,
-                  flexWrap: 'wrap'
-                }
+                  flexWrap: 'wrap',
+                },
               ]}
             >
               {item.n}
@@ -723,8 +658,8 @@ editable={false}
                 {
                   width: 130,
                   textAlign: 'right',
-                  flexWrap: 'wrap'
-                }
+                  flexWrap: 'wrap',
+                },
               ]}
             >
               {item.v}
@@ -737,7 +672,9 @@ editable={false}
         <Text style={s.cardTitle}>{t('rpmVc.machiningTips')}</Text>
 
         {[1, 2, 3, 4, 5, 6, 7].map((item) => (
-          <Text key={item} style={s.txtWhite}>{t(`rpmVc.tip${item}`)}</Text>
+          <Text key={item} style={s.txtWhite}>
+            {t(`rpmVc.tip${item}`)}
+          </Text>
         ))}
       </View>
 
@@ -766,11 +703,13 @@ editable={false}
       </View>
 
       <View style={s.card}>
-        <View style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <Text style={s.cardTitle}>{t('rpmVc.gcodeTitle')}</Text>
 
           <TouchableOpacity
@@ -781,22 +720,22 @@ editable={false}
               borderColor: gcodeAtivo ? '#FFD400' : '#333',
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
-            <Text style={{
-              color: gcodeAtivo ? '#000' : '#777',
-              fontSize: 10,
-              fontWeight: 'bold'
-            }}>
+            <Text
+              style={{
+                color: gcodeAtivo ? '#000' : '#777',
+                fontSize: 10,
+                fontWeight: 'bold',
+              }}
+            >
               {gcodeAtivo ? t('rpmVc.gcodeOn') : t('rpmVc.gcodeOff')}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={s.txtGray}>
-          {t('rpmVc.machineDescription')}
-        </Text>
+        <Text style={s.txtGray}>{t('rpmVc.machineDescription')}</Text>
 
         <ScrollView
           horizontal
@@ -806,18 +745,10 @@ editable={false}
           {CONTROLES_CNC.map((item) => (
             <TouchableOpacity
               key={item}
-              style={[
-                s.btnTipo,
-                controleCnc === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, controleCnc === item && s.btnTipoAtivo]}
               onPress={() => setControleCnc(item)}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  controleCnc === item && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, controleCnc === item && s.btnTipoTextAtivo]}>
                 {item}
               </Text>
             </TouchableOpacity>

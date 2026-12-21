@@ -52,7 +52,7 @@ export async function salvarHistorico(item) {
       resumo: item?.resumo || '',
       dados: item?.dados || [],
       terminal: item?.terminal || '',
-      relatorio: item?.relatorio || ''
+      relatorio: item?.relatorio || '',
     };
 
     const novaLista = [novoItem, ...listaAtual].slice(0, LIMITE_HISTORICO);
@@ -62,14 +62,14 @@ export async function salvarHistorico(item) {
     return {
       ok: true,
       item: novoItem,
-      lista: novaLista
+      lista: novaLista,
     };
   } catch (error) {
     return {
       ok: false,
       item: null,
       lista: [],
-      erro: error
+      erro: error,
     };
   }
 }
@@ -96,13 +96,13 @@ export async function removerItemHistorico(id) {
 
     return {
       ok: true,
-      lista: novaLista
+      lista: novaLista,
     };
   } catch (error) {
     return {
       ok: false,
       lista: [],
-      erro: error
+      erro: error,
     };
   }
 }
@@ -113,13 +113,13 @@ export async function limparHistorico() {
 
     return {
       ok: true,
-      lista: []
+      lista: [],
     };
   } catch (error) {
     return {
       ok: false,
       lista: [],
-      erro: error
+      erro: error,
     };
   }
 }
@@ -142,23 +142,21 @@ export async function exportarHistoricoTexto() {
       return 'HISTÓRICO VAZIO';
     }
 
-    const texto = lista.map((item, index) => {
-      return (
-        `#${index + 1}\n` +
-        `Data: ${item.data}\n` +
-        `Módulo: ${item.modulo}\n` +
-        `Título: ${item.titulo}\n` +
-        `Resumo: ${item.resumo}\n` +
-        `Terminal:\n${item.terminal}\n` +
-        `----------------------------------------`
-      );
-    }).join('\n\n');
+    const texto = lista
+      .map((item, index) => {
+        return (
+          `#${index + 1}\n` +
+          `Data: ${item.data}\n` +
+          `Módulo: ${item.modulo}\n` +
+          `Título: ${item.titulo}\n` +
+          `Resumo: ${item.resumo}\n` +
+          `Terminal:\n${item.terminal}\n` +
+          `----------------------------------------`
+        );
+      })
+      .join('\n\n');
 
-    return (
-      `CIFLUC GEMINI CASILLAS\n` +
-      `HISTÓRICO DE CÁLCULOS\n\n` +
-      `${texto}`
-    );
+    return `CIFLUC GEMINI CASILLAS\n` + `HISTÓRICO DE CÁLCULOS\n\n` + `${texto}`;
   } catch (error) {
     return 'ERRO AO EXPORTAR HISTÓRICO';
   }

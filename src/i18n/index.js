@@ -11,7 +11,7 @@ export const LANGUAGES = [
   { code: 'pt-BR', label: 'Português (BR)', flag: '🇧🇷' },
   { code: 'en', label: 'English', flag: '🇺🇸' },
   { code: 'es', label: 'Español', flag: '🇪🇸' },
-  { code: 'fr', label: 'Français', flag: '🇫🇷' }
+  { code: 'fr', label: 'Français', flag: '🇫🇷' },
 ];
 
 export function normalizeLanguageCode(langCode) {

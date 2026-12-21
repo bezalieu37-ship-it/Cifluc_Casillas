@@ -1,32 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
-import {
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  TouchableOpacity
-} from 'react-native';
+import { Text, View, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 
-import CasillasLayout, {
-  casillasStyles as styles,
-  getCasillasStyles
-} from '../components/CasillasLayout';
+import CasillasLayout, { getCasillasStyles } from '../components/CasillasLayout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { encontrarDiscosExatos } from '../utils/divisorCalculations';
 
-const SUBABAS = [
-  'Divisão direta',
-  'Divisão indireta',
-  'Divisão angular',
-  'Cálculo inverso'
-];
+const SUBABAS = ['Divisão direta', 'Divisão indireta', 'Divisão angular', 'Cálculo inverso'];
 
 const SUBABA_KEYS = {
   'Divisão direta': 'divisor.tabDirect',
   'Divisão indireta': 'divisor.tabIndirect',
   'Divisão angular': 'divisor.tabAngular',
-  'Cálculo inverso': 'divisor.tabInverse'
+  'Cálculo inverso': 'divisor.tabInverse',
 };
 
 const RELACOES = ['40', '60', '90', '120'];
@@ -34,71 +21,9 @@ const RELACOES = ['40', '60', '90', '120'];
 const CONTROLES = ['FANUC', 'SIEMENS', 'MITSUBISHI', 'HAAS', 'MACH3'];
 
 const DISCOS = [
-  15, 16, 17, 18, 19, 20, 21, 23, 25, 27, 29, 31, 33, 35,
-  37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63,
-  65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91,
-  93, 95, 97, 99
+  15, 16, 17, 18, 19, 20, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55,
+  57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99,
 ];
-
-// Engrenagens disponíveis para trem de engrenagens (divisão indireta)
-const ENGRENAGENS = [
-  20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
-  36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
-  51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65,
-  66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
-  81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
-  96, 97, 98, 99, 100
-];
-
-/**
- * Calcula trem de engrenagens simples (motor → movida) para atingir uma relação.
- * Retorna array de opções ordenadas por erro crescente.
- */
-function calcularTremEngrenagens(relacaoNecessaria) {
-  const resultados = [];
-  const minErro = 0.0001;
-
-  for (let i = 0; i < ENGRENAGENS.length; i++) {
-    const motor = ENGRENAGENS[i];
-    for (let j = 0; j < ENGRENAGENS.length; j++) {
-      const movida = ENGRENAGENS[j];
-      const relacaoReal = motor / movida;
-      const erro = Math.abs(relacaoReal - relacaoNecessaria);
-
-      if (erro < minErro) {
-        // Relação exata encontrada
-        resultados.push({
-          motor,
-          movida,
-          relacao: relacaoReal,
-          erro: 0,
-          exato: true
-        });
-      }
-    }
-  }
-
-  if (resultados.length > 0) {
-    // Retornar apenas exatos (max 5)
-    return resultados.slice(0, 5);
-  }
-
-  // Fallback: melhores aproximações
-  let melhores = [];
-  for (let i = 0; i < ENGRENAGENS.length; i++) {
-    const motor = ENGRENAGENS[i];
-    for (let j = 0; j < ENGRENAGENS.length; j++) {
-      const movida = ENGRENAGENS[j];
-      const relacaoReal = motor / movida;
-      const erro = Math.abs(relacaoReal - relacaoNecessaria);
-
-      melhores.push({ motor, movida, relacao: relacaoReal, erro, exato: false });
-    }
-  }
-
-  melhores.sort((a, b) => a.erro - b.erro);
-  return melhores.slice(0, 5);
-}
 
 export default function DivisorScreen({ navigation }) {
   const { t } = useLanguage();
@@ -112,10 +37,6 @@ export default function DivisorScreen({ navigation }) {
   const [divisoes, setDivisoes] = useState('6');
   const [anguloDesejado, setAnguloDesejado] = useState('60.00');
 
-  const [resultados, setResultados] = useState([]);
-  const [sugestoes, setSugestoes] = useState([]);
-  const [terminalDivisor, setTerminalDivisor] = useState('');
-  const [gcode, setGcode] = useState('');
   const [gcodeAtivo, setGcodeAtivo] = useState(true);
 
   function num(valor) {
@@ -150,7 +71,7 @@ export default function DivisorScreen({ navigation }) {
 
     return {
       n: numerador / divisor,
-      d: denominador / divisor
+      d: denominador / divisor,
     };
   }
 
@@ -167,7 +88,7 @@ export default function DivisorScreen({ navigation }) {
           disco: furosDisco,
           furos: arredondado,
           exato: true,
-          erro: 0
+          erro: 0,
         });
       }
     });
@@ -199,8 +120,7 @@ export default function DivisorScreen({ navigation }) {
   function gerarGcodePorControle(controleAtual, subAbaAtual, n, anguloPorDivisao, r) {
     let codigo = '';
 
-    const cabecalhoFanuc =
-`%
+    const cabecalhoFanuc = `%
 O0006 (${controleAtual} - ${t('divisor.gcodeName')} ${t(SUBABA_KEYS[subAbaAtual]).toUpperCase()})
 ( ${t('divisor.gcodeRatio')}: ${formatar(r)} : 1 )
 ( ${t('divisor.gcodeDivisions')}: ${n} )
@@ -210,8 +130,7 @@ G00 X0.000 Y0.000 Z5.000
 
 `;
 
-    const cabecalhoSiemens =
-`; SIEMENS - ${t('divisor.gcodeName')} ${t(SUBABA_KEYS[subAbaAtual]).toUpperCase()}
+    const cabecalhoSiemens = `; SIEMENS - ${t('divisor.gcodeName')} ${t(SUBABA_KEYS[subAbaAtual]).toUpperCase()}
 ; ${t('divisor.gcodeRatio')}: ${formatar(r)} : 1
 ; ${t('divisor.gcodeDivisions')}: ${n}
 ; ${t('divisor.gcodeAnglePerDivision')}: ${formatar(anguloPorDivisao)} ${t('divisor.gcodeDegrees')}
@@ -220,8 +139,7 @@ G0 X0.000 Y0.000 Z5.000
 
 `;
 
-    const cabecalhoMach3 =
-`(MACH3 - ${t('divisor.gcodeName')} ${t(SUBABA_KEYS[subAbaAtual]).toUpperCase()})
+    const cabecalhoMach3 = `(MACH3 - ${t('divisor.gcodeName')} ${t(SUBABA_KEYS[subAbaAtual]).toUpperCase()})
 ( ${t('divisor.gcodeRatio')}: ${formatar(r)} : 1 )
 ( ${t('divisor.gcodeDivisions')}: ${n} )
 ( ${t('divisor.gcodeAnglePerDivision')}: ${formatar(anguloPorDivisao)} ${t('divisor.gcodeDegrees')} )
@@ -236,8 +154,7 @@ G0 X0.000 Y0.000 Z5.000
       for (let i = 0; i < n; i++) {
         const a = i * anguloPorDivisao;
 
-        codigo +=
-`( ${t('divisor.gcodeDivision')} ${i + 1} - A${formatar(a)} ${t('divisor.gcodeDegrees')} )
+        codigo += `( ${t('divisor.gcodeDivision')} ${i + 1} - A${formatar(a)} ${t('divisor.gcodeDegrees')} )
 G00 A${formatarGcode(a)}
 ( ${t('divisor.gcodeExecute')} )
 
@@ -253,8 +170,7 @@ G00 A${formatarGcode(a)}
       for (let i = 0; i < n; i++) {
         const a = i * anguloPorDivisao;
 
-        codigo +=
-`; ${t('divisor.gcodeDivision')} ${i + 1} - A${formatar(a)} ${t('divisor.gcodeDegrees')}
+        codigo += `; ${t('divisor.gcodeDivision')} ${i + 1} - A${formatar(a)} ${t('divisor.gcodeDegrees')}
 G0 A${formatarGcode(a)}
 ; ${t('divisor.gcodeExecute')}
 
@@ -270,8 +186,7 @@ G0 A${formatarGcode(a)}
       for (let i = 0; i < n; i++) {
         const a = i * anguloPorDivisao;
 
-        codigo +=
-`( ${t('divisor.gcodeDivision')} ${i + 1} - A${formatar(a)} ${t('divisor.gcodeDegrees')} )
+        codigo += `( ${t('divisor.gcodeDivision')} ${i + 1} - A${formatar(a)} ${t('divisor.gcodeDegrees')} )
 G0 A${formatarGcode(a)}
 ( ${t('divisor.gcodeExecute')} )
 
@@ -286,15 +201,18 @@ G0 A${formatarGcode(a)}
 
   function calcularDivisor() {
     const r = num(relacao) || 40;
-    const n = parseInt(divisoes) || 1;
+    const n = Number(divisoes);
     const ang = num(anguloDesejado);
 
-    if (n <= 0) {
-      setResultados([]);
-      setSugestoes([]);
-      setTerminalDivisor('');
-      setGcode('');
-      return;
+    if (!Number.isSafeInteger(n) || n <= 0) {
+      return {
+        resultados: [
+          { id: 'inputError', n: t('divisor.divisionCount'), v: t('divisor.invalidDivisions') },
+        ],
+        sugestoes: [],
+        terminalDivisor: '',
+        gcode: '',
+      };
     }
 
     let anguloPorDivisao = 360 / n;
@@ -303,66 +221,7 @@ G0 A${formatarGcode(a)}
       anguloPorDivisao = ang;
     }
 
-    // === DIVISÃO INDIRETA: trem de engrenagens ===
-    if (subAba === 'Divisão indireta') {
-      const relacaoNecessaria = r / n;
-      const trens = calcularTremEngrenagens(relacaoNecessaria);
-      const trem = trens.length > 0 ? trens[0] : null;
-
-      const tremTexto = trem
-        ? trem.exato
-          ? `${trem.motor}/${trem.movida} (${formatar(trem.relacao)}:1)`
-          : `${trem.motor}/${trem.movida} (${formatar(trem.relacao)}:1 ≈ ${formatar(relacaoNecessaria)}:1)`
-        : t('divisor.noExactGear');
-
-      const lista = [
-        { id: 'activeTab', n: t('divisor.activeTab'), v: t(SUBABA_KEYS[subAba]) },
-        { id: 'cncSystem', n: t('divisor.cncSystem'), v: controle },
-        { id: 'ratio', n: t('divisor.dividerRatio'), v: `${formatar(r)} : 1` },
-        { id: 'divisions', n: t('divisor.numDivisions'), v: `${n}` },
-        { id: 'angle', n: t('divisor.anglePerDivision'), v: `${formatar(anguloPorDivisao)}°` },
-        { id: 'requiredRatio', n: t('divisor.requiredRatio'), v: `${formatar(relacaoNecessaria)} : 1` },
-        { id: 'gearTrain', n: t('divisor.gearTrain'), v: tremTexto }
-      ];
-
-      // Lista de alternativas
-      if (trens.length > 1) {
-        const alternativas = trens.slice(1, 4).map((t2) =>
-          `${t2.motor}/${t2.movida} = ${formatar(t2.relacao)}${t2.exato ? ' ✓' : ''}`
-        ).join('  |  ');
-        lista.push({ id: 'alternatives', n: t('divisor.alternatives'), v: alternativas });
-      }
-
-      // Passo a passo
-      let terminal =
-        `${t('divisor.terminalTitle')}\n` +
-        `${t('divisor.gcodeRatio')}: ${formatar(r)} : 1\n` +
-        `${t('divisor.desiredDivisions')}: ${n}\n` +
-        `${t('divisor.anglePerDivision')}: ${formatar(anguloPorDivisao)}°\n` +
-        `${t('divisor.requiredRatio')}: ${formatar(relacaoNecessaria)} : 1\n` +
-        `${t('divisor.cncControl')}: ${controle}\n\n` +
-        `${t('divisor.indirectStepByStep')}:\n` +
-        `1. ${t('divisor.stepLockPiece')}\n`;
-
-      if (trem) {
-        terminal +=
-          `2. ${t('divisor.stepMountGearTrain', { motor: trem.motor, driven: trem.movida })}\n` +
-          `3. ${t('divisor.stepCrankTurns', { turns: formatar(relacaoNecessaria) })}\n` +
-          `4. ${t('divisor.stepRepeat', { divisions: n })}`;
-      } else {
-        terminal += `2. ${t('divisor.stepNoExactGear')}`;
-      }
-
-      const codigo = gerarGcodePorControle(controle, subAba, n, anguloPorDivisao, r);
-
-      setResultados(lista);
-      setSugestoes([]);
-      setTerminalDivisor(terminal);
-      setGcode(codigo);
-      return;
-    }
-
-    // === DIVISÃO DIRETA / ANGULAR / INVERSA: disco + furos ===
+    // === DIVISÃO DIRETA / INDIRETA / ANGULAR / INVERSA: disco + furos ===
     let voltasTotais = r / n;
 
     if (subAba === 'Divisão angular') {
@@ -372,24 +231,26 @@ G0 A${formatarGcode(a)}
     const voltasInteiras = Math.floor(voltasTotais);
     const fracao = voltasTotais - voltasInteiras;
 
-    const fracaoSimplificada = simplificar(
-      Math.round(fracao * 100000),
-      100000
-    );
+    const fracaoSimplificada =
+      subAba === 'Divisão indireta'
+        ? simplificar(r % n, n)
+        : simplificar(Math.round(fracao * 100000), 100000);
 
-    const sugestoesCalculadas = encontrarSugestoes(fracao);
-    const discoRecomendado = sugestoesCalculadas.length > 0
-      ? sugestoesCalculadas[0]
-      : null;
+    const sugestoesCalculadas =
+      subAba === 'Divisão indireta'
+        ? encontrarDiscosExatos(r, n, DISCOS)
+        : encontrarSugestoes(fracao);
+    const discoRecomendado = sugestoesCalculadas.length > 0 ? sugestoesCalculadas[0] : null;
 
-    const furosRecomendados = discoRecomendado
-      ? discoRecomendado.furos
-      : 0;
+    const furosRecomendados = discoRecomendado ? discoRecomendado.furos : 0;
+
+    const aproxLabel = t('divisor.approximation');
+    const safeAproxLabel = aproxLabel.includes('.') ? 'aprox.' : aproxLabel;
 
     const discoTexto = discoRecomendado
       ? discoRecomendado.exato
         ? t('divisor.exactDisk', { disk: discoRecomendado.disco, holes: discoRecomendado.furos })
-        : `${t('divisor.exactDisk', { disk: discoRecomendado.disco, holes: discoRecomendado.furos })} (≈ ${formatar(discoRecomendado.erro)}° ${t('divisor.approximation')})`
+        : `${t('divisor.exactDisk', { disk: discoRecomendado.disco, holes: discoRecomendado.furos })} (≈ ${formatar(discoRecomendado.erro)}° ${safeAproxLabel})`
       : t('divisor.noExactDisk');
 
     const lista = [
@@ -400,28 +261,43 @@ G0 A${formatarGcode(a)}
       { id: 'angle', n: t('divisor.anglePerDivision'), v: `${formatar(anguloPorDivisao)}°` },
       { id: 'totalTurns', n: t('divisor.totalTurns'), v: `${formatar(voltasTotais)}` },
       { id: 'wholeTurns', n: t('divisor.wholeTurns'), v: `${voltasInteiras}` },
-      { id: 'fraction', n: t('divisor.remainingFraction'), v: `${fracaoSimplificada.n}/${fracaoSimplificada.d}` },
-      { id: 'disk', n: t('divisor.recommendedDisk'), v: discoTexto }
+      {
+        id: 'fraction',
+        n: t('divisor.remainingFraction'),
+        v: `${fracaoSimplificada.n}/${fracaoSimplificada.d}`,
+      },
+      { id: 'disk', n: t('divisor.recommendedDisk'), v: discoTexto },
     ];
+
+    if (subAba === 'Divisão indireta') {
+      lista.push({
+        id: 'plateCheck',
+        n: t('divisor.recommendedDisk'),
+        v: t('divisor.verifyPlate'),
+      });
+    }
 
     if (subAba === 'Divisão direta') {
       lista.push({
-        id: 'usage', n: t('divisor.usageRecommended'),
-        v: t('divisor.usageDescription')
+        id: 'usage',
+        n: t('divisor.usageRecommended'),
+        v: t('divisor.usageDescription'),
       });
     }
 
     if (subAba === 'Divisão angular') {
       lista.push({
-        id: 'informedAngle', n: t('divisor.informedAngle'),
-        v: `${formatar(ang)}°`
+        id: 'informedAngle',
+        n: t('divisor.informedAngle'),
+        v: `${formatar(ang)}°`,
       });
     }
 
     if (subAba === 'Cálculo inverso') {
       lista.push({
-        id: 'inverse', n: t('divisor.inverseReading'),
-        v: t('divisor.inverseDescription')
+        id: 'inverse',
+        n: t('divisor.inverseReading'),
+        v: t('divisor.inverseDescription'),
       });
     }
 
@@ -442,9 +318,7 @@ G0 A${formatarGcode(a)}
       terminal += ` + ${t('divisor.fractionWithoutDisk')}.\n\n`;
     }
 
-    terminal +=
-      `${t('divisor.stepByStep')}:\n` +
-      `1. ${t('divisor.stepLockPiece')}\n`;
+    terminal += `${t('divisor.stepByStep')}:\n` + `1. ${t('divisor.stepLockPiece')}\n`;
 
     if (discoRecomendado) {
       terminal +=
@@ -466,36 +340,28 @@ G0 A${formatarGcode(a)}
         `4. ${t('divisor.stepCheckSuggestions')}`;
     }
 
-    const codigo = gerarGcodePorControle(
-      controle,
-      subAba,
-      n,
-      anguloPorDivisao,
-      r
-    );
+    const codigo = gerarGcodePorControle(controle, subAba, n, anguloPorDivisao, r);
 
-    setResultados(lista);
-    setSugestoes(sugestoesCalculadas);
-    setTerminalDivisor(terminal);
-    setGcode(codigo);
+    return {
+      resultados: lista,
+      sugestoes: sugestoesCalculadas,
+      terminalDivisor: terminal,
+      gcode: codigo,
+    };
   }
 
-  useEffect(() => {
-    calcularDivisor();
-  }, [
-    subAba,
-    relacao,
-    controle,
-    divisoes,
-    anguloDesejado,
-    t
-  ]);
+  const { resultados, sugestoes, terminalDivisor, gcode } = calcularDivisor();
 
   const relatorio =
     `${t('divisor.reportTitle')}\n\n` +
     resultados.map((item) => `${item.n}: ${item.v}`).join('\n') +
     `\n\n${t('divisor.alternativesTitle')}\n` +
-    sugestoes.map((item) => `${t('divisor.disk')} ${item.disco}: ${t('divisor.holesCount', { holes: item.furos })}`).join('\n') +
+    sugestoes
+      .map(
+        (item) =>
+          `${t('divisor.disk')} ${item.disco}: ${t('divisor.holesCount', { holes: item.furos })}`,
+      )
+      .join('\n') +
     `\n\n${terminalDivisor}\n\n${gcode}`;
 
   return (
@@ -515,17 +381,9 @@ G0 A${formatarGcode(a)}
             <TouchableOpacity
               key={item}
               onPress={() => setSubAba(item)}
-              style={[
-                s.btnTipo,
-                subAba === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, subAba === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  subAba === item && s.btnTipoTextAtivo
-                ]}
-              >
+              <Text style={[s.btnTipoText, subAba === item && s.btnTipoTextAtivo]}>
                 {t(SUBABA_KEYS[item])}
               </Text>
             </TouchableOpacity>
@@ -541,19 +399,9 @@ G0 A${formatarGcode(a)}
             <TouchableOpacity
               key={item}
               onPress={() => setRelacao(item)}
-              style={[
-                s.btnTipo,
-                relacao === item && s.btnTipoAtivo
-              ]}
+              style={[s.btnTipo, relacao === item && s.btnTipoAtivo]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  relacao === item && s.btnTipoTextAtivo
-                ]}
-              >
-                {item}:1
-              </Text>
+              <Text style={[s.btnTipoText, relacao === item && s.btnTipoTextAtivo]}>{item}:1</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -627,7 +475,16 @@ G0 A${formatarGcode(a)}
         <Text style={s.cardTitle}>{t('divisor.resultsTitle')}</Text>
 
         {resultados.map((item, index) => {
-          const destaque = ['ratio', 'divisions', 'angle', 'totalTurns', 'wholeTurns', 'disk', 'requiredRatio', 'gearTrain'].includes(item.id);
+          const destaque = [
+            'ratio',
+            'divisions',
+            'angle',
+            'totalTurns',
+            'wholeTurns',
+            'disk',
+            'requiredRatio',
+            'gearTrain',
+          ].includes(item.id);
 
           return (
             <View
@@ -636,23 +493,19 @@ G0 A${formatarGcode(a)}
                 {
                   paddingVertical: 6,
                   borderBottomWidth: 1,
-                  borderColor: '#111'
+                  borderColor: '#111',
                 },
                 destaque && {
                   backgroundColor: '#1C1A0A',
                   borderLeftWidth: 4,
                   borderLeftColor: '#FFD400',
                   paddingHorizontal: 6,
-                  borderRadius: 4
-                }
+                  borderRadius: 4,
+                },
               ]}
             >
-              <Text style={[s.txtGray, { fontSize: 10 }]}>
-                {item.n}
-              </Text>
-              <Text style={[s.txtYellow, { marginTop: 1 }]}>
-                {item.v}
-              </Text>
+              <Text style={[s.txtGray, { fontSize: 10 }]}>{item.n}</Text>
+              <Text style={[s.txtYellow, { marginTop: 1 }]}>{item.v}</Text>
             </View>
           );
         })}
@@ -664,14 +517,14 @@ G0 A${formatarGcode(a)}
         {sugestoes.length > 0 ? (
           sugestoes.map((item, index) => (
             <View key={index} style={s.linhaTabela}>
-              <Text style={s.txtWhite}>{t('divisor.disk')} {item.disco}</Text>
+              <Text style={s.txtWhite}>
+                {t('divisor.disk')} {item.disco}
+              </Text>
               <Text style={s.txtYellow}>{t('divisor.holesCount', { holes: item.furos })}</Text>
             </View>
           ))
         ) : (
-          <Text style={s.txtGray}>
-            {t('divisor.noDiskSuggestion')}
-          </Text>
+          <Text style={s.txtGray}>{t('divisor.noDiskSuggestion')}</Text>
         )}
       </View>
 
@@ -679,9 +532,7 @@ G0 A${formatarGcode(a)}
         <Text style={s.cardTitle}>{t('divisor.manualExecution')}</Text>
 
         <View style={s.terminal}>
-          <Text style={s.txtGcode}>
-            {terminalDivisor}
-          </Text>
+          <Text style={s.txtGcode}>{terminalDivisor}</Text>
         </View>
       </View>
 
@@ -739,11 +590,13 @@ G0 A${formatarGcode(a)}
       </View>
 
       <View style={s.card}>
-        <View style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <Text style={s.cardTitle}>{t('divisor.gcodeTitle')}</Text>
 
           <TouchableOpacity
@@ -754,42 +607,31 @@ G0 A${formatarGcode(a)}
               borderColor: gcodeAtivo ? '#FFD400' : '#333',
               paddingHorizontal: 12,
               paddingVertical: 5,
-              borderRadius: 4
+              borderRadius: 4,
             }}
           >
-            <Text style={{
-              color: gcodeAtivo ? '#000' : '#777',
-              fontSize: 10,
-              fontWeight: 'bold'
-            }}>
+            <Text
+              style={{
+                color: gcodeAtivo ? '#000' : '#777',
+                fontSize: 10,
+                fontWeight: 'bold',
+              }}
+            >
               {gcodeAtivo ? 'ON' : 'OFF'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={s.txtGray}>
-          {t('divisor.machineDescription')}
-        </Text>
+        <Text style={s.txtGray}>{t('divisor.machineDescription')}</Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {CONTROLES.map((item) => (
             <TouchableOpacity
               key={item}
               onPress={() => setControle(item)}
-              style={[
-                s.btnTipo,
-                controle === item && s.btnTipoAtivo,
-                { marginTop: 8 }
-              ]}
+              style={[s.btnTipo, controle === item && s.btnTipoAtivo, { marginTop: 8 }]}
             >
-              <Text
-                style={[
-                  s.btnTipoText,
-                  controle === item && s.btnTipoTextAtivo
-                ]}
-              >
-                {item}
-              </Text>
+              <Text style={[s.btnTipoText, controle === item && s.btnTipoTextAtivo]}>{item}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>

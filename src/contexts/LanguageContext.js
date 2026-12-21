@@ -1,11 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  DEFAULT_LANGUAGE,
-  getTranslation,
-  normalizeLanguageCode,
-  t as translate
-} from '../i18n';
+import { DEFAULT_LANGUAGE, getTranslation, normalizeLanguageCode, t as translate } from '../i18n';
 
 const LANGUAGE_KEY = '@CIFLUC_LANGUAGE';
 const LanguageContext = createContext();
@@ -52,21 +47,14 @@ export function LanguageProvider({ children }) {
     }
   }, []);
 
-  const t = useCallback(
-    (key, params) => translate(translations, key, params),
-    [translations]
-  );
+  const t = useCallback((key, params) => translate(translations, key, params), [translations]);
 
   const contextValue = useMemo(
     () => ({ langCode, changeLanguage, t, ready }),
-    [langCode, changeLanguage, t, ready]
+    [langCode, changeLanguage, t, ready],
   );
 
-  return (
-    <LanguageContext.Provider value={contextValue}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={contextValue}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

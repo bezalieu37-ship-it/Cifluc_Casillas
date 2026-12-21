@@ -78,7 +78,7 @@ export function calcularDentesPorDiametroExterno(modulo, diametroExterno) {
 
   if (!isFinite(m) || !isFinite(de) || m <= 0) return 0;
 
-  return Math.round((de / m) - 2);
+  return Math.round(de / m - 2);
 }
 
 export function calcularHipotenusa(catetoA, catetoB) {
@@ -87,7 +87,7 @@ export function calcularHipotenusa(catetoA, catetoB) {
 
   if (!isFinite(a) || !isFinite(b)) return 0;
 
-  return Math.sqrt((a * a) + (b * b));
+  return Math.sqrt(a * a + b * b);
 }
 
 export function calcularAnguloPorCatetos(catetoOposto, catetoAdjacente) {
@@ -123,7 +123,7 @@ export function calcularRaioPolar(x, y) {
 
   if (!isFinite(nx) || !isFinite(ny)) return 0;
 
-  return Math.sqrt((nx * nx) + (ny * ny));
+  return Math.sqrt(nx * nx + ny * ny);
 }
 
 export function calcularAnguloPolar(x, y) {
