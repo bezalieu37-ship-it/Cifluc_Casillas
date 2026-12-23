@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Casillas — Beta Testers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1080px; overflow: hidden; }
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: radial-gradient(1200px 900px at 80% -10%, #1d2b45 0%, transparent 55%),
+                radial-gradient(900px 700px at -10% 110%, #2a1e12 0%, transparent 50%),
+                linear-gradient(160deg, #0b0f16 0%, #10161f 55%, #0b0f16 100%);
+    color: #eef2f7;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 64px 68px;
+  }
+  /* blueprint grid */
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(120,160,220,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,160,220,.055) 1px, transparent 1px);
+    background-size: 54px 54px;
+    pointer-events: none;
+  }
+  /* decorative gear */
+  .gear { position: absolute; opacity: .12; pointer-events: none; }
+  .gear.g1 { top: -90px; right: -110px; width: 460px; height: 460px; }
+  .gear.g2 { bottom: 170px; left: -120px; width: 340px; height: 340px; opacity: .08; }
+
+  .badge {
+    align-self: flex-start;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(245,166,35,.14);
+    border: 2px solid #f5a623;
+    color: #ffc463;
+    font-weight: 800; font-size: 22px; letter-spacing: 4px;
+    padding: 12px 26px; border-radius: 999px;
+    position: relative; z-index: 2;
+  }
+  .badge .dot { width: 12px; height: 12px; border-radius: 50%; background: #35d07f; box-shadow: 0 0 12px #35d07f; }
+
+  .title {
+    font-family: 'Archivo Black', 'Inter', sans-serif;
+    font-size: 112px; line-height: .95; letter-spacing: -2px;
+    margin-top: 26px; position: relative; z-index: 2;
+    background: linear-gradient(180deg, #ffffff 20%, #b9c6da 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 0 transparent;
+  }
+  .subtitle {
+    font-size: 31px; font-weight: 700; color: #f5a623;
+    margin-top: 14px; position: relative; z-index: 2; letter-spacing: .5px;
+  }
+  .desc {
+    font-size: 25px; color: #a9b6c9; font-weight: 400;
+    margin-top: 12px; max-width: 860px; line-height: 1.4;
+    position: relative; z-index: 2;
+  }
+
+  .features {
+    margin-top: 30px; display: flex; flex-direction: column; gap: 14px;
+    position: relative; z-index: 2;
+  }
+  .feat {
+    display: flex; align-items: center; gap: 20px;
+    background: rgba(255,255,255,.05);
+    border: 1.5px solid rgba(255,255,255,.12);
+    border-left: 6px solid #f5a623;
+    border-radius: 16px; padding: 15px 26px;
+    width: 780px;
+  }
+  .feat .ico {
+    width: 46px; height: 46px; border-radius: 12px; flex: none;
+    background: linear-gradient(145deg, #f5a623, #d97b0c);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: #141414;
+  }
+  .feat .txt { font-size: 26px; font-weight: 600; color: #e8edf5; }
+  .feat .txt small { display: block; font-size: 19px; font-weight: 400; color: #93a1b5; margin-top: 3px; }
+
+  .spacer { flex: 1; }
+
+  .cta {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 36px;
+    background: linear-gradient(135deg, rgba(245,166,35,.16), rgba(245,166,35,.06));
+    border: 2.5px solid #f5a623;
+    border-radius: 26px; padding: 26px 38px;
+  }
+  .qr-wrap {
+    background: #ffffff; border-radius: 18px; padding: 14px; flex: none;
+    width: 212px; height: 212px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 14px 40px rgba(0,0,0,.5);
+  }
+  #qr { width: 184px; height: 184px; display: block; }
+  .cta-text { flex: 1; }
+  .cta-text .kicker {
+    font-size: 21px; font-weight: 800; letter-spacing: 3px; color: #35d07f; text-transform: uppercase;
+  }
+  .cta-text .head {
+    font-family: 'Archivo Black', 'Inter', sans-serif;
+    font-size: 42px; margin-top: 8px; color: #fff; line-height: 1.1;
+  }
+  .cta-text .link {
+    margin-top: 12px; font-size: 22px; font-weight: 700; color: #ffc463;
+    word-break: break-all; line-height: 1.35;
+  }
+  .cta-text .steps {
+    margin-top: 10px; font-size: 20px; color: #c3cede; line-height: 1.45;
+  }
+  .cta-text .steps b { color: #ffffff; }
+
+  .foot {
+    position: relative; z-index: 2;
+    margin-top: 20px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 20px; color: #77869c; font-weight: 600; letter-spacing: 1px;
+  }
+  .foot .free { color: #35d07f; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <!-- decorative gears -->
+  <svg class="gear g1" viewBox="0 0 100 100">
+    <path fill="#8fb3e0" d="M50 8l6 12a36 36 0 0 1 12 5l12-6 9 9-6 12a36 36 0 0 1 5 12l12 6-6 14-13-3a36 36 0 0 1-9 9l3 13-14 6-6-12a36 36 0 0 1-12-5l-12 6-9-9 6-12a36 36 0 0 1-5-12L8 50l6-14 13 3a36 36 0 0 1 9-9l-3-13 14-6 6 12a36 36 0 0 1 12 5z"/>
+    <circle cx="50" cy="50" r="14" fill="#0b0f16"/>
+  </svg>
+  <svg class="gear g2" viewBox="0 0 100 100">
+    <path fill="#f5a623" d="M50 8l6 12a36 36 0 0 1 12 5l12-6 9 9-6 12a36 36 0 0 1 5 12l12 6-6 14-13-3a36 36 0 0 1-9 9l3 13-14 6-6-12a36 36 0 0 1-12-5l-12 6-9-9 6-12a36 36 0 0 1-5-12L8 50l6-14 13 3a36 36 0 0 1 9-9l-3-13 14-6 6 12a36 36 0 0 1 12 5z"/>
+    <circle cx="50" cy="50" r="14" fill="#0b0f16"/>
+  </svg>
+
+  <div class="badge"><span class="dot"></span> TESTE FECHADO • BETA ABERTO</div>
+
+  <h1 class="title">CASILLAS</h1>
+  <div class="subtitle">A calculadora do usinador, na palma da mão</div>
+  <div class="desc">Brocas, rosca e trenes de engrenagens — tudo em um app rápido, leve e feito para quem usa a máquina no dia a dia.</div>
+
+  <div class="features">
+    <div class="feat"><div class="ico">钻</div><div class="txt">Sugestão automática de brocas<small>Recomendação por material e rosca em segundos</small></div></div>
+    <div class="feat"><div class="ico">⚙</div><div class="txt">Treino de trenes de engrenagens<small>Aprenda e teste cálculos de gear train na prática</small></div></div>
+    <div class="feat"><div class="ico">✓</div><div class="txt">Estável e otimizado<small>Correções de desempenho e compatibilidade com Android 15</small></div></div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="cta">
+    <div class="qr-wrap"><canvas id="qr" width="208" height="208"></canvas></div>
+    <div class="cta-text">
+      <div class="kicker">🔧 20 vagas de tester</div>
+      <div class="head">PARTICIPE DO<br>BETA GRATUITO</div>
+      <div class="link">play.google.com/apps/testing/com.cifluc.casillas</div>
+      <div class="steps"><b>1.</b> Escaneie o QR ou acesse o link &nbsp;<b>2.</b> Clique em "Participar no teste" &nbsp;<b>3.</b> Instale pela Play Store</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>CASILLAS • APP DE USINAGEM PARA ANDROID</span>
+    <span class="free">100% GRATUITO • SEM ANÚNCIOS</span>
+  </div>
+
+  <script src="qrcode.js"></script>
+  <script>
+    // QR local (qrcode-generator 1.4.4, sem CDN) → data URL persistente
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData('https://play.google.com/apps/testing/com.cifluc.casillas');
+      qr.make();
+      var url = qr.createDataURL(6, 4); // cellSize 6, margin 4
+      var img = document.createElement('img');
+      img.id = 'qr';
+      img.src = url;
+      img.width = 184; img.height = 184;
+      img.alt = 'QR code — participar do teste Casillas';
+      var canvas = document.getElementById('qr');
+      if (canvas && canvas.parentNode) canvas.parentNode.replaceChild(img, canvas);
+      document.body.setAttribute('data-qr', 'ready');
+    } catch (e) {
+      document.body.setAttribute('data-qr', 'error:' + e);
+    }
+  </script>
+</body>
+</html>
