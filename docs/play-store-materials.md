@@ -294,12 +294,29 @@ Sem essas flags o R8 não roda em release → ofuscação ficava em 1%.
 
 ### Play Console — Item 2: APIs edge-to-edge descontinuadas (Android 15)
 
-1. **Patch no React Native** (via `patch-package`, aplicado pelo `postinstall`):
+> **Nota técnica importante**: o React Native 0.81.5 é distribuído como **AAR
+> pré-compilado no Maven** — patches na *fonte* do pacote são **inertes para o DEX**
+> gerado no build. O fix **efetivo** é o patch smali pós-build (passo 1). Os demais
+> passos são defesa complementar (builds futuros a partir da fonte + compensação de tema).
+
+1. **Patch smali pós-build (EFETIVO)** — `scripts/fix-edge-to-edge.ps1`:
+   - Descompila os DEX (`org.smali:baksmali:2.5.2`), remove os call sites de
+     `Window.setStatusBarColor`/`setNavigationBarColor` e os modos de cutout
+     (`LAYOUT_IN_DISPLAY_CUTOUT_MODE_*`), recompila (`org.smali:smali:2.5.2`)
+     e re-assina (zipalign + apksigner no APK / jarsigner no AAB)
+   - **Bootstrap dos jars**: 18 jars baixados uma única vez do Maven Central para
+     `%LOCALAPPDATA%\casillas-smali\libs` (o script os localiza automaticamente)
+   - Modos: `-DexFile <dex>`, `-InputApk <apk>`, `-InputAab <aab>`
+   - **Verificação obrigatória**: `scripts/verify-edge-to-edge.ps1` (varredura via
+     `dexdump`) — resultado do build v1.0.2: **RN residues = 0**
+     (extrair o dex do APK antes de verificar — falha em APK direto no Windows)
+2. **Patch no React Native** (via `patch-package`, aplicado pelo `postinstall`) —
+   defesa para builds futuros a partir da fonte:
    - `patches/react-native+0.81.5.patch`
    - `StatusBarModule.kt`: remove `window.statusBarColor` (4 call sites)
    - `WindowUtil.kt`: `enableEdgeToEdge`/`statusBarHide`/`statusBarShow` sem
      `setStatusBarColor`/`setNavigationBarColor`/`LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES|DEFAULT`
-2. **`android/app/src/main/res/values/styles.xml`**: barras transparentes via tema
+3. **`android/app/src/main/res/values/styles.xml`**: barras transparentes via tema
    (compensa Android ≤14 sem chamar APIs banidas):
 
 ```xml
@@ -307,10 +324,50 @@ Sem essas flags o R8 não roda em release → ofuscação ficava em 1%.
 <item name="android:navigationBarColor" tools:targetApi="21">@android:color/transparent</item>
 ```
 
-3. **`react-native-screens` pinado em `4.17.1`** (package.json, sem `^`):
+4. **`react-native-screens` pinado em `4.17.1`** (package.json, sem `^`):
    - Primeira versão com o fix da issue #4223 (`ScreenWindowTraits.setColor/setNavigationBarColor` removidos)
    - Última da era RN 0.81 — 4.31.0+ usa `React.ComponentRef` e quebra o codegen do RN 0.81
 
 > **Resíduo aceito**: `com.google.android.material` (`BottomSheetDialog`/`EdgeToEdgeUtils`)
 > ainda contém as chamadas em todas as versões (até 1.14.0) — o Play classifica como código
 > de biblioteca não removível (recomendação sem prazo).
+
+## QA Findings — Teste exaustivo v1.0.2 (23/12/2026) → backlog v1.1
+
+Teste em dispositivo físico (Android 16 / SDK 36): renderização, navegação
+(cards/tabs/sub-tabs/Back), i18n pt-BR↔EN, tema escuro↔claro com persistência,
+cold start/splash (~4.7s), logcat. **Resultado: 10/10 aprovados, zero crashes,
+zero erros ReactNativeJS.** Dois achados não bloqueantes registrados para a v1.1:
+
+### 1. ThemeContext: modo "Sistema" não reage ao vivo (bug pré-existente)
+
+- **Arquivo**: `src/contexts/ThemeContext.js`
+- **Causa**: o listener de `Appearance.addChangeListener` é criado com **closure
+  obsoleta** (`mode` inicial `'dark'`, `deps: []`) — a checagem `mode === 'system'`
+  dentro do callback nunca enxerga o estado atual.
+- **Impacto**: trocar o tema do sistema (dark/leitura) com o app aberto **não aplica
+  imediatamente** (só após restart do app). O toggle manual (Escuro/Claro/Sistema)
+  funciona normalmente.
+- **Fix v1.1**: guardar `mode` em `useRef` (ou recriar o listener com `mode` nas
+  dependências do `useEffect`).
+
+### 2. Configurações: bottom bar cobre a row "Sistema" do seletor de tema
+
+- **Arquivo**: `src/screens/ConfigScreen.js`
+- **Causa**: a action bar fixa inferior (Início/Sobre, y≈1513–1562 em 720×1604@320dpi)
+  sobrepõe a última row do seletor de tema ("Sistema", y≈1595+).
+- **Impacto**: a opção "Sistema" fica parcialmente escondida atrás da barra — requer
+  scroll para alcançar. Em devices com nav bar do sistema em y≳1508, toques nessa
+  faixa podem ser interceptados pela nav bar (◁ ○ □) em vez do app.
+- **Fix v1.1**: adicionar `paddingBottom` no `ScrollView` igual à altura da action bar
+  (ou `SafeAreaView` com inset inferior), garantindo que a última row role para
+  acima da barra.
+
+## Registro de submissão v1.0.2 (Play Console)
+
+- **23/12/2026** — AAB `casillas-v1.0.2-vc9-production.aab` (47.4 MB, versionCode 9)
+  enviado à **faixa de teste fechado** via Play Console (upload manual no navegador).
+- Correções dos 3 itens do Console incluídas: ofuscação R8 (≥25%), edge-to-edge
+  (smali, RN residues=0), faixa com nova versão.
+- Release notes em 4 idiomas (pt-BR/en-US/es-ES/fr-FR, formato de tags).
+- Status final: **"Alterações em análise"** — revisão do Google em até 7 dias.
