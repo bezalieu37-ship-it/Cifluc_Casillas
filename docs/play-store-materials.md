@@ -221,8 +221,96 @@ https://bezalieu37-ship-it.github.io/Cifluc_Casillas/
 | Screenshot 2 | `assets/screenshot-2-roscas.png` | 720×1560, 78KB | ✅ |
 | Screenshot 3 | `assets/screenshot-3-engrenagens.png` | 720×1560, 78KB | ✅ |
 
+## Release Notes — v1.0.2 (closed track upload)
+
+> Colar no Play Console → Faixa de teste fechado → Criar nova versão → "Notas da versão".
+> Idiomas: pt-BR (padrão), en, es, fr.
+
+### PT-BR (default)
+
+```
+Novidades desta versão:
+
+• Sugestões de brocas: o app agora recomenda brocas automaticamente conforme o material e a rosca
+• Tela de engrenagens aprimorada com treino de engrenagens (gear train)
+• Correções de estabilidade e otimização de desempenho
+• Ajustes de compatibilidade com Android 15
+```
+
+### EN
+
+```
+What's new in this version:
+
+• Drill suggestions: the app now automatically recommends drills based on material and thread
+• Improved gear train screen with gear train training
+• Stability fixes and performance improvements
+• Android 15 compatibility adjustments
+```
+
+### ES
+
+```
+Novedades de esta versión:
+
+• Sugerencias de brocas: la app ahora recomienda brocas automáticamente según el material y la rosca
+• Pantalla de engranajes mejorada con entrenamiento de tren de engranajes
+• Correcciones de estabilidad y mejoras de rendimiento
+• Ajustes de compatibilidad con Android 15
+```
+
+### FR
+
+```
+Nouveautés de cette version :
+
+• Suggestions de mèches : l'app recommande désormais automatiquement les mèches selon le matériau et le filetage
+• Écran d'engrenages amélioré avec entraînement de train d'engrenages
+• Corrections de stabilité et améliorations des performances
+• Ajustements de compatibilité avec Android 15
+```
+
 ## Upload Notes
 
 1. **Screenshots**: Os mockups acima são placeholders. Para resultados profissionais, capture screenshots reais do app rodando no emulador Android ou dispositivo físico.
 2. **Feature Graphic**: Pode ser melhorado com ferramentas como Figma ou Canva.
 3. **Ícone**: O `icon.png` (1024×1024) é o ícone oficial — o `icon-512.png` é a versão redimensionada.
+
+## Native Build Corrections (android/ — NÃO versionado, re-aplicar após `expo prebuild`)
+
+> A pasta `android/` está no `.gitignore` (pasta nativa gerada). As correções abaixo vivem
+> apenas localmente e DEVEM ser re-aplicadas se `npx expo prebuild` for executado.
+
+### Play Console — Item 1: Ofuscação DEX (mínimo 25%, prazo fev/2027)
+
+`android/gradle.properties`:
+
+```properties
+android.enableMinifyInReleaseBuilds=true
+android.enableShrinkResourcesInReleaseBuilds=true
+```
+
+Sem essas flags o R8 não roda em release → ofuscação ficava em 1%.
+
+### Play Console — Item 2: APIs edge-to-edge descontinuadas (Android 15)
+
+1. **Patch no React Native** (via `patch-package`, aplicado pelo `postinstall`):
+   - `patches/react-native+0.81.5.patch`
+   - `StatusBarModule.kt`: remove `window.statusBarColor` (4 call sites)
+   - `WindowUtil.kt`: `enableEdgeToEdge`/`statusBarHide`/`statusBarShow` sem
+     `setStatusBarColor`/`setNavigationBarColor`/`LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES|DEFAULT`
+2. **`android/app/src/main/res/values/styles.xml`**: barras transparentes via tema
+   (compensa Android ≤14 sem chamar APIs banidas):
+
+```xml
+<item name="android:statusBarColor" tools:targetApi="21">@android:color/transparent</item>
+<item name="android:navigationBarColor" tools:targetApi="21">@android:color/transparent</item>
+```
+
+3. **`react-native-screens` pinado em `4.17.1`** (package.json, sem `^`):
+   - Primeira versão com o fix da issue #4223 (`ScreenWindowTraits.setColor/setNavigationBarColor` removidos)
+   - Última da era RN 0.81 — 4.31.0+ usa `React.ComponentRef` e quebra o codegen do RN 0.81
+
+> **Resíduo aceito**: `com.google.android.material` (`BottomSheetDialog`/`EdgeToEdgeUtils`)
+> ainda contém as chamadas em todas as versões (até 1.14.0) — o Play classifica como código
+> de biblioteca não removível (recomendação sem prazo).
